@@ -4,10 +4,11 @@ import (
 	"github.com/sandertv/gophertunnel/minecraft/nbt"
 	"github.com/sandertv/gophertunnel/minecraft/protocol"
 	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/shawtymarco/go-multiversion/internal/legacypk"
 )
 
 func marshalAddVolumeEntity(io *wireIO, raw packet.Packet) {
-	pk := raw.(*packet.AddVolumeEntity)
+	pk := raw.(*legacypk.AddVolumeEntity)
 	runtimeID := uint64(pk.EntityRuntimeID)
 	io.Uint64(&runtimeID)
 	pk.EntityRuntimeID = uint32(runtimeID)

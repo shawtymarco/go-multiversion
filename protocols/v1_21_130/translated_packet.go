@@ -143,22 +143,6 @@ func isLegacyShapeData(value protocol.ShapeData) bool {
 	}
 }
 
-func isLegacyDataStoreValue(value protocol.DataStorePropertyValue) bool {
-	switch value.Type {
-	case protocol.DataStorePropertyTypeNone, protocol.DataStorePropertyTypeBool, protocol.DataStorePropertyTypeInt64, protocol.DataStorePropertyTypeString:
-		return true
-	case protocol.DataStorePropertyTypeMap:
-		for _, entry := range value.MapValue {
-			if !isLegacyDataStoreValue(entry.Value) {
-				return false
-			}
-		}
-		return true
-	default:
-		return false
-	}
-}
-
 func isStableGameVersion(version string) bool {
 	switch version {
 	case "1.21.130", "1.21.131", "1.21.132":

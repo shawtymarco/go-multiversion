@@ -5,6 +5,7 @@ package v1_21_130
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/shawtymarco/go-multiversion/internal/legacypk"
 	"github.com/shawtymarco/go-multiversion/internal/packetconv"
 	"github.com/shawtymarco/go-multiversion/protocols/v1_26_45"
 	"sort"
@@ -146,7 +147,7 @@ func (p Protocol) FallbackReportJSON(nativeDragonflyCommit, targetDragonflyCommi
 }
 
 func (Protocol) Packets(listener bool) packet.Pool {
-	base := packet.NewServerPool()
+	base := legacypk.NewServerPool()
 	if listener {
 		base = packet.NewClientPool()
 	}
@@ -196,7 +197,8 @@ func (Protocol) Packets(listener bool) packet.Pool {
 			pool[id] = func() packet.Packet { return v1_26_45.WrapWirePacket(constructor()) }
 		}
 	}
-	return pool
+	// Protocols before 944 carry an NBT EditorNetwork payload.
+	return legacypk.WithNBTEditorNetwork(pool)
 }
 
 func (p Protocol) NewReader(r minecraft.ByteReader, shieldID int32, enableLimits bool) protocol.IO {
@@ -210,6 +212,10 @@ func (p Protocol) NewWriter(w minecraft.ByteWriter, shieldID int32) protocol.IO 
 }
 
 func (p Protocol) ConvertToLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
+	return packetconv.Pre12670ToNativeAll(p.toLatest(pk, conn))
+}
+
+func (p Protocol) toLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
 	if translated, ok := pk.(*translatedPacket); ok {
 		pk = translated.inner
 	}
@@ -218,6 +224,12 @@ func (p Protocol) ConvertToLatest(pk packet.Packet, conn *minecraft.Conn) []pack
 
 func (p Protocol) ConvertFromLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
 	pk = packetconv.LegacyStartGame(pk)
+	if pk = packetconv.Pre12670(pk); pk == nil {
+		return nil
+	}
+	if pk.ID() == packet.IDEditorNetwork {
+		return nil // the named variant has no NBT-payload equivalent before 944
+	}
 	if packetconv.UnsupportedNativePacket(pk) {
 		return nil
 	}

@@ -6,6 +6,7 @@ import (
 	"github.com/sandertv/gophertunnel/minecraft"
 	"github.com/sandertv/gophertunnel/minecraft/protocol"
 	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/shawtymarco/go-multiversion/internal/legacypk"
 	"github.com/shawtymarco/go-multiversion/internal/packetconv"
 	"github.com/shawtymarco/go-multiversion/mapping"
 	"github.com/shawtymarco/go-multiversion/protocols/v1_26_50"
@@ -74,7 +75,7 @@ func (p Protocol) MappingReport() MappingReport {
 }
 
 func (Protocol) Packets(listener bool) packet.Pool {
-	base := packet.NewServerPool()
+	base := legacypk.NewServerPool()
 	if listener {
 		base = packet.NewClientPool()
 	}
@@ -109,6 +110,10 @@ func (p Protocol) NewWriter(w minecraft.ByteWriter, shieldID int32) protocol.IO 
 }
 
 func (p Protocol) ConvertToLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
+	return packetconv.Pre12670ToNativeAll(p.toLatest(pk, conn))
+}
+
+func (p Protocol) toLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
 	return p.convertToLatest(pk, conn)
 }
 
@@ -122,6 +127,9 @@ func (p Protocol) convertToLatest(pk packet.Packet, conn *minecraft.Conn) []pack
 
 func (p Protocol) ConvertFromLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
 	pk = packetconv.LegacyStartGame(pk)
+	if pk = packetconv.Pre12670(pk); pk == nil {
+		return nil
+	}
 	mapped := p.convertGameplayFromLatest(pk, conn)
 	converted := make([]packet.Packet, 0, len(mapped))
 	for _, current := range mapped {

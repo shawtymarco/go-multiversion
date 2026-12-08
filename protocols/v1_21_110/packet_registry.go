@@ -1,11 +1,14 @@
 package v1_21_110
 
-import "github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+import (
+	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/shawtymarco/go-multiversion/internal/legacypk"
+)
 
 var packetMarshals = map[uint32]packetMarshal{
 	packet.IDAddPlayer:                    marshalAddPlayer,
 	packet.IDActorEvent:                   marshalActorEvent,
-	packet.IDAddVolumeEntity:              marshalAddVolumeEntity,
+	legacypk.IDAddVolumeEntity:            marshalAddVolumeEntity,
 	packet.IDAnimate:                      marshalAnimate,
 	packet.IDAnvilDamage:                  marshalAnvilDamage,
 	packet.IDAvailableCommands:            marshalAvailableCommands,

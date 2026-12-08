@@ -8,15 +8,16 @@
 
 ## Protocols
 
-The native wire model is stable **Minecraft 1.26.60 / protocol 2225**.
-Historical adapters map directly to it, including the outgoing 1.26.50 family.
-[Stable source locks](versions/1.26.60-native.md) distinguish the final data from
-retained Preview acquisitions. Automated checks do not establish Mojang-client
+The native wire model is **Minecraft 1.26.70 / protocol 2259**.
+Historical adapters map directly to it, including the outgoing 1.26.60 family.
+[Native source locks](versions/1.26.70-native.md) record the upstream sources and
+the frozen 2225 deltas; [1.26.60 locks](versions/1.26.60-native.md) keep the 2225 data. Automated checks do not establish Mojang-client
 gameplay compatibility.
 
 | Protocol ID | Minecraft version | Adapter | Snapshot coverage | Wire tests |
 |------------:|-------------------|---------|:-------:|:------:|
-| 2225 | 1.26.60 | Native gophertunnel + Dragonfly hash bridge | ✅ | ✅ |
+| 2259 | 1.26.70 | Native gophertunnel + Dragonfly hash bridge | ✅ | ✅ |
+| 2225 | 1.26.60 | `v1_26_60` | ✅ | ✅ |
 | 2193 | 1.26.50–1.26.52 | `v1_26_50` | ✅ | ✅ |
 | 2169 | 1.26.45 | `v1_26_45` | ✅ | ✅ |
 | 2168 | 1.26.40-1.26.44 | `v1_26_44` | ✅ | ✅ |
@@ -41,9 +42,10 @@ RakNet/NetherNet session owner, implementation history and integration gates.
 
 ## Usage
 
-The core module uses **upstream gophertunnel** (master `0e179fc4bb08`, after v1.63.0), without a fork replacement.
+The core module replaces gophertunnel with **shawtymarco/gophertunnel** main, which carries upstream
+PR 563 (1.26.70) until upstream publishes it. Consumers must apply the same replacement.
 The default registry-aware catalogue includes the supported **1.21.40+** families
-(protocol 748 and newer). Native remains stable 1.26.60 / protocol 2225.
+(protocol 748 and newer). Native is 1.26.70 / protocol 2259.
 
 ```go
 adapters, err := (multiversion.Config{MinimumProtocol: 748}).ProtocolsWithRegistries(blocks, items)
@@ -53,7 +55,7 @@ adapters, err := (multiversion.Config{MinimumProtocol: 748}).ProtocolsWithRegist
 `blocks` and `items` must describe the server's actual finalized registries.
 The parameterless `Protocols()` intentionally returns no unconfigured historical
 adapters. `MinimumProtocol` is an inclusive floor: zero selects the default modern
-catalogue, and 2225 selects no historical adapters. Unlisted families are not added.
+catalogue, and 2259 selects no historical adapters. Unlisted families are not added.
 The core codecs do not translate opaque chunk payloads on their own: consumers
 must integrate palette conversion or use the Dragonfly adapter below. A proxy that keeps its
 backends native converts each LevelChunk and SubChunk on the way to the client with
@@ -76,8 +78,8 @@ srv := conf.New()
 ```
 
 Dragonfly [PR 1481](https://github.com/df-mc/dragonfly/pull/1481) (1.26.60) was merged upstream on 2026-10-28.
-The module pins upstream Dragonfly master `106fdc28d09a` and builds and passes its tests against it with no
-replacement. The core module has no Dragonfly dependency and is usable independently. Existing fork integrations
+The module still pins upstream Dragonfly master `106fdc28d09a` and gophertunnel `0e179fc4bb08` (1.26.60);
+it does not build against the current core until those pins move to 1.26.70 sources. The core module has no Dragonfly dependency and is usable independently. Existing fork integrations
 can continue using their generic hooks.
 
 The new adapter uses RakNet and disables client chunk caching before Dragonfly

@@ -3,6 +3,7 @@ package v1_26_0
 import (
 	"bytes"
 	"encoding/hex"
+	"github.com/shawtymarco/go-multiversion/internal/legacypk"
 	"image/color"
 	"os"
 	"os/exec"
@@ -126,7 +127,7 @@ func wireFixtures() []packetFixture {
 			return &packet.Text{TextType: packet.TextTypeRaw, Message: "message"}
 		}},
 		{name: "full/add_volume_entity", new: func() packet.Packet {
-			return &packet.AddVolumeEntity{EntityRuntimeID: 1, EntityMetadata: map[string]any{"name": "volume"}, EncodingIdentifier: "test:volume", InstanceIdentifier: "fog", Bounds: [2]protocol.BlockPos{{1, 2, 3}, {4, 5, 6}}, Dimension: 0, EngineVersion: "1.26.0"}
+			return &legacypk.AddVolumeEntity{EntityRuntimeID: 1, EntityMetadata: map[string]any{"name": "volume"}, EncodingIdentifier: "test:volume", InstanceIdentifier: "fog", Bounds: [2]protocol.BlockPos{{1, 2, 3}, {4, 5, 6}}, Dimension: 0, EngineVersion: "1.26.0"}
 		}},
 		{name: "full/anvil_damage", listener: true, new: func() packet.Packet {
 			return &packet.AnvilDamage{AnvilPosition: protocol.BlockPos{1, 64, 2}}
@@ -401,6 +402,12 @@ func TestWireFixturesRoundTrip(t *testing.T) {
 				t.Fatalf("%d unread bytes", buffer.Len())
 			}
 			latest := Protocol{}.ConvertToLatest(decoded, nil)
+			if legacypk.Unsupported(original) {
+				if len(latest) != 0 {
+					t.Fatalf("historical-only packet reached native: %+v", latest)
+				}
+				return
+			}
 			if len(latest) != 1 {
 				t.Fatalf("converted packet count: got %d, want 1", len(latest))
 			}
@@ -451,7 +458,7 @@ func TestHistoricalGophertunnelZeroValuePools(t *testing.T) {
 		listener bool
 		pool     packet.Pool
 	}{
-		{name: "server", pool: packet.NewServerPool()},
+		{name: "server", pool: legacypk.NewServerPool()},
 		{name: "client", listener: true, pool: packet.NewClientPool()},
 	} {
 		t.Run(direction.name, func(t *testing.T) {

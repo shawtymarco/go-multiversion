@@ -14,9 +14,8 @@ func wireAdaptersPreview() []minecraft.Protocol {
 }
 
 func TestPreviewOnlyPacketExclusionAcrossHistoricalAdapters(t *testing.T) {
-	// The published .29 pin and the .30 candidate share these packet layouts.
-	// Keep both build paths covered until the new fork revision is published.
-	if protocol.CurrentProtocol != 2223 && protocol.CurrentProtocol != 2225 {
+	// The 1.26.60 preview packets stay excluded from every pre-2225 adapter.
+	if protocol.CurrentProtocol != 2259 {
 		t.Fatal("wrong native protocol")
 	}
 	for _, adapter := range wireAdaptersPreview() {
@@ -63,6 +62,23 @@ func TestDeprecatedStackActionsAcrossHistoricalAdapters(t *testing.T) {
 			}
 			if _, ok := actions[1].(*protocol.CraftResultsDeprecatedStackRequestAction); !ok {
 				t.Fatal("deprecated result action changed")
+			}
+		})
+	}
+}
+
+func TestNative12670ContentExclusionAcrossHistoricalAdapters(t *testing.T) {
+	for _, adapter := range append(wireAdaptersPreview(), multiversion.V1_26_60()) {
+		t.Run(adapter.Ver(), func(t *testing.T) {
+			for id, constructor := range packet.NewServerPool() {
+				if id > packet.IDServerboundRegisterAudioContent && len(adapter.ConvertFromLatest(constructor(), nil)) != 0 {
+					t.Fatalf("2259-only packet %d leaked", id)
+				}
+			}
+			for _, pk := range []packet.Packet{&packet.ClientBoundDataStore{}, &packet.ServerBoundDataStore{}} {
+				if len(adapter.ConvertFromLatest(pk, nil)) != 0 {
+					t.Fatalf("%T leaked into a historical data-store schema", pk)
+				}
 			}
 		})
 	}

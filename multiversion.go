@@ -21,13 +21,24 @@ import (
 	"github.com/shawtymarco/go-multiversion/protocols/v1_26_44"
 	"github.com/shawtymarco/go-multiversion/protocols/v1_26_45"
 	"github.com/shawtymarco/go-multiversion/protocols/v1_26_50"
+	"github.com/shawtymarco/go-multiversion/protocols/v1_26_60"
 )
 
 // Protocols returns adapters that need no native registry configuration.
-// Historical releases need mapping against the caller's 1.26.60 registries,
+// Historical releases need mapping against the caller's 1.26.70 registries,
 // so consumers must use ProtocolsWithRegistries to enable older clients.
 func Protocols() []minecraft.Protocol {
 	return nil
+}
+
+// V1_26_60 returns the wire-only protocol-2225 adapter for the outgoing native
+// release. Gameplay consumers should use V1_26_60WithRegistries or the configured
+// protocol catalogue.
+func V1_26_60() minecraft.Protocol { return v1_26_60.New() }
+
+// V1_26_60WithRegistries configures direct mapping from 1.26.60 to native.
+func V1_26_60WithRegistries(native mapping.BlockRegistry, items []protocol.ItemEntry) (minecraft.Protocol, error) {
+	return v1_26_60.NewWithRegistries(native, items)
 }
 
 // V1_26_50 returns the wire-only protocol-2193 adapter. Gameplay consumers
@@ -187,6 +198,10 @@ func V1_21_130WithBlockRegistry(native mapping.BlockRegistry) (minecraft.Protoco
 // against the current block registry. The legacytransport build adds 419/475/486
 // and requires the separately documented transport fork.
 func ProtocolsWithBlockRegistry(native mapping.BlockRegistry) ([]minecraft.Protocol, error) {
+	u60, err := v1_26_60.NewWithBlockRegistry(native)
+	if err != nil {
+		return nil, err
+	}
 	u50, err := v1_26_50.NewWithBlockRegistry(native)
 	if err != nil {
 		return nil, err
@@ -235,7 +250,7 @@ func ProtocolsWithBlockRegistry(native mapping.BlockRegistry) ([]minecraft.Proto
 	if err != nil {
 		return nil, err
 	}
-	modern := []minecraft.Protocol{u44, legacy, u2, u1, u0, r21u13, older, oldest, r21u5, r21u4, u45, u50}
+	modern := []minecraft.Protocol{u44, legacy, u2, u1, u0, r21u13, older, oldest, r21u5, r21u4, u45, u50, u60}
 	return appendLegacyProtocols(modern, native, nil)
 }
 
@@ -243,6 +258,10 @@ func ProtocolsWithBlockRegistry(native mapping.BlockRegistry) ([]minecraft.Proto
 // validating the current block and item registries. By default it includes
 // protocol 748 and newer; legacytransport adds the Login-first families.
 func ProtocolsWithRegistries(native mapping.BlockRegistry, nativeItems []protocol.ItemEntry) ([]minecraft.Protocol, error) {
+	u60, err := v1_26_60.NewWithRegistries(native, nativeItems)
+	if err != nil {
+		return nil, err
+	}
 	u50, err := v1_26_50.NewWithRegistries(native, nativeItems)
 	if err != nil {
 		return nil, err
@@ -291,7 +310,7 @@ func ProtocolsWithRegistries(native mapping.BlockRegistry, nativeItems []protoco
 	if err != nil {
 		return nil, err
 	}
-	modern := []minecraft.Protocol{u44, legacy, u2, u1, u0, r21u13, older, oldest, r21u5, r21u4, u45, u50}
+	modern := []minecraft.Protocol{u44, legacy, u2, u1, u0, r21u13, older, oldest, r21u5, r21u4, u45, u50, u60}
 	return appendLegacyProtocols(modern, native, nativeItems)
 }
 

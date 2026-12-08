@@ -14,6 +14,7 @@ import (
 	"github.com/sandertv/gophertunnel/minecraft/nbt"
 	"github.com/sandertv/gophertunnel/minecraft/protocol"
 	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/shawtymarco/go-multiversion/protocols/v1_26_60"
 )
 
 func read(t *testing.T, path string) []byte {
@@ -137,20 +138,21 @@ func TestPacketCaptureRoundTripsWithoutMutation(t *testing.T) {
 		"entity_identifiers": func() packet.Packet { return &packet.AvailableActorIdentifiers{} }, "start_game": func() packet.Packet { return &packet.StartGame{} },
 	}
 	decode := func(b []byte, f func() packet.Packet) packet.Packet {
-		p := f()
+		// The capture is a protocol 2225 payload; decode it through the frozen 2225 wire.
+		p := v1_26_60.WrapWirePacket(f())
 		buf := bytes.NewBuffer(b)
 		p.Marshal(protocol.NewReader(buf, 358, false))
 		if buf.Len() != 0 {
 			t.Fatalf("packet %d has %d unread bytes", p.ID(), buf.Len())
 		}
-		return p
+		return v1_26_60.UnwrapWirePacket(p)
 	}
 	for name, f := range factories {
 		t.Run(name, func(t *testing.T) {
 			raw := read(t, "raw/"+name+".bin")
 			p, original := decode(raw, f), decode(raw, f)
 			var b bytes.Buffer
-			p.Marshal(protocol.NewWriter(&b, 358))
+			v1_26_60.WrapWirePacket(p).Marshal(protocol.NewWriter(&b, 358))
 			if !reflect.DeepEqual(p, original) {
 				t.Fatal("serialization mutated input")
 			}

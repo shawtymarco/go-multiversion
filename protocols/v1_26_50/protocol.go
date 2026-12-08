@@ -1,5 +1,6 @@
-// Package v1_26_50 freezes the outgoing native protocol 2193 wire against the
-// stable 1.26.60 native wire model (2225), with direct registry mapping.
+// Package v1_26_50 freezes the protocol 2193 wire. Its 2193-only deltas sit in
+// front of the frozen 2225 wire of v1_26_60; registry mapping stays direct to the
+// stable 1.26.70 native model (2259).
 package v1_26_50
 
 import (
@@ -7,8 +8,11 @@ import (
 	"github.com/sandertv/gophertunnel/minecraft/protocol"
 	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
 	v2193 "github.com/shawtymarco/go-multiversion/data/v2193"
+	"github.com/shawtymarco/go-multiversion/internal/legacypk"
+	"github.com/shawtymarco/go-multiversion/internal/packetconv"
 	"github.com/shawtymarco/go-multiversion/internal/packetio"
 	"github.com/shawtymarco/go-multiversion/mapping"
+	"github.com/shawtymarco/go-multiversion/protocols/v1_26_60"
 	"strings"
 )
 
@@ -59,12 +63,12 @@ func (p Protocol) MappingReport() MappingReport {
 	return r
 }
 
-func (Protocol) MapBiomeRuntimeID(id uint32) (uint32, bool) { return id, true }
+func (Protocol) MapBiomeRuntimeID(id uint32) (uint32, bool) { return mapping.Pre12670Biome(id) }
 func (Protocol) ID() int32                                  { return ID }
 func (Protocol) Ver() string                                { return Version }
 
 func (Protocol) Packets(listener bool) packet.Pool {
-	pool := packet.NewServerPool()
+	pool := legacypk.NewServerPool()
 	if listener {
 		pool = packet.NewClientPool()
 	}
@@ -100,10 +104,17 @@ func (Protocol) NewWriter(w minecraft.ByteWriter, shieldID int32) protocol.IO {
 }
 
 func (p Protocol) ConvertToLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
-	return p.convertGameplayToLatest(UnwrapWirePacket(pk), conn)
+	native := packetconv.Pre12670ToNative(UnwrapWirePacket(pk))
+	if native == nil {
+		return nil
+	}
+	return p.convertGameplayToLatest(native, conn)
 }
 func (p Protocol) ConvertFromLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
 	if pk.ID() > packet.IDRecordStarted {
+		return nil
+	}
+	if pk = packetconv.Pre12670(pk); pk == nil {
 		return nil
 	}
 	if start, ok := pk.(*packet.StartGame); ok {
@@ -143,8 +154,9 @@ func (p *wirePacket) Marshal(io protocol.IO) {
 	p.marshal(io, p.inner, reading)
 }
 
-// WrapWirePacket applies only the frozen 2193 wire differences. Concrete
-// historical wrappers keep their own layout and direct registry conversion.
+// WrapWirePacket applies only the frozen 2193 wire differences and delegates
+// every other packet to the frozen 2225 wire. Concrete historical wrappers keep
+// their own layout and direct registry conversion.
 func WrapWirePacket(pk packet.Packet) packet.Packet {
 	var marshal wireMarshal
 	switch pk.(type) {
@@ -176,7 +188,7 @@ func WrapWirePacket(pk packet.Packet) packet.Packet {
 		marshal = marshalClientBoundAttributeLayerSync
 	}
 	if marshal == nil {
-		return pk
+		return v1_26_60.WrapWirePacket(pk)
 	}
 	return &wirePacket{pk, marshal}
 }
@@ -184,5 +196,5 @@ func UnwrapWirePacket(pk packet.Packet) packet.Packet {
 	if p, ok := pk.(*wirePacket); ok {
 		return p.inner
 	}
-	return pk
+	return v1_26_60.UnwrapWirePacket(pk)
 }

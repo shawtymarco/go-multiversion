@@ -66,6 +66,6 @@ func marshalResourcePackStack(io *wireIO, raw packet.Packet) {
 	protocol.SliceUint32Length(io.directional(), &pk.Experiments)
 	io.Bool(&pk.ExperimentsPreviouslyToggled)
 	if io.reading {
-		pk.IncludeEditorPacks = false
+		pk.EditorPackTypes = packet.EditorPackTypeNone
 	}
 }

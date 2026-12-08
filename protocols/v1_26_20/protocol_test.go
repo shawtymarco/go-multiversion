@@ -3,6 +3,7 @@ package v1_26_20
 import (
 	"bytes"
 	"encoding/hex"
+	"github.com/shawtymarco/go-multiversion/internal/legacypk"
 	"github.com/shawtymarco/go-multiversion/protocols/v1_26_45"
 	"image/color"
 	"os"
@@ -55,14 +56,6 @@ func wireFixtures() []packetFixture {
 					PayloadType:   protocol.EnvironmentAttributePayloadTypeNoiseTransition,
 					FromAttribute: protocol.AttributeData{Type: protocol.AttributeDataTypeFloat, FloatValue: 0.5}, ToAttribute: protocol.AttributeData{Type: protocol.AttributeDataTypeFloat, FloatValue: 0.5},
 					NoiseTransitionSettings: protocol.AttributeNoiseTransitionSettings{NoiseName: "noise", CurrentTransitionTicks: 1, TotalTransitionTicks: 2, EaseType: protocol.EasingTypeInQuad, LocalTransitionTicks: 3},
-				}},
-			}}}
-		}},
-		{name: "client_bound_data_store", new: func() packet.Packet {
-			return &packet.ClientBoundDataStore{Updates: []protocol.DataStoreChangeEntry{{
-				ChangeType: protocol.DataStoreChangeTypeChange,
-				Change: protocol.DataStoreChange{DataStoreName: "store", Property: "property", UpdateCount: 1, NewValue: protocol.DataStorePropertyValue{
-					Type: protocol.DataStorePropertyTypeMap, MapValue: []protocol.DataStoreMapEntry{{Key: "key", Value: protocol.DataStorePropertyValue{Type: protocol.DataStorePropertyTypeString, StringValue: "value"}}},
 				}},
 			}}}
 		}},
@@ -372,7 +365,7 @@ func TestHistoricalGophertunnelZeroValuePools(t *testing.T) {
 		listener bool
 		pool     packet.Pool
 	}{
-		{name: "server", pool: packet.NewServerPool()},
+		{name: "server", pool: legacypk.NewServerPool()},
 		{name: "client", listener: true, pool: packet.NewClientPool()},
 	} {
 		t.Run(direction.name, func(t *testing.T) {
@@ -481,21 +474,9 @@ func TestUnsupportedFieldsAreFilteredWithoutMutation(t *testing.T) {
 		t.Fatal("primitive shape conversion mutated its input")
 	}
 
-	store := &packet.ClientBoundDataStore{Updates: []protocol.DataStoreChangeEntry{
-		{ChangeType: protocol.DataStoreChangeTypeChange, Change: protocol.DataStoreChange{NewValue: protocol.DataStorePropertyValue{Type: protocol.DataStorePropertyTypeString, StringValue: "supported"}}},
-		{ChangeType: protocol.DataStoreChangeTypeChange, Change: protocol.DataStoreChange{NewValue: protocol.DataStorePropertyValue{Type: protocol.DataStorePropertyTypeList, ListValue: []protocol.DataStorePropertyValue{{Type: protocol.DataStorePropertyTypeBool, BoolValue: true}}}}},
-	}}
-	convertedStore := (Protocol{}).ConvertFromLatest(store, nil)
-	if len(convertedStore) != 1 {
-		t.Fatalf("data store conversion count: got %d, want 1", len(convertedStore))
-	}
-	translated := convertedStore[0].(*translatedPacket)
-	filteredStore := translated.inner.(*packet.ClientBoundDataStore)
-	if len(filteredStore.Updates) != 1 || filteredStore.Updates[0].Change.NewValue.StringValue != "supported" {
-		t.Fatalf("filtered data store updates: %+v", filteredStore.Updates)
-	}
-	if len(store.Updates) != 2 {
-		t.Fatal("data store conversion mutated its input")
+	store := &packet.ClientBoundDataStore{Updates: []protocol.DataStoreChangeEntry{{ChangeType: protocol.DataStoreChangeTypeRemoval, Removal: protocol.DataStoreRemoval{VariableName: "variable"}}}}
+	if converted := (Protocol{}).ConvertFromLatest(store, nil); len(converted) != 0 {
+		t.Fatalf("native 1.26.70 data store was not dropped: %+v", converted)
 	}
 }
 

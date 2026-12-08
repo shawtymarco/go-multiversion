@@ -11,7 +11,6 @@ var packetMarshals = map[uint32]packetMarshal{
 	packet.IDClientBoundMapItemData:            marshalClientBoundMapItemData,
 	packet.IDClientMovementPredictionSync:      marshalClientMovementPredictionSync,
 	packet.IDClientBoundAttributeLayerSync:     marshalClientBoundAttributeLayerSync,
-	packet.IDClientBoundDataStore:              marshalClientBoundDataStore,
 	packet.IDClientCacheBlobStatus:             marshalClientCacheBlobStatus,
 	packet.IDClientCheatAbility:                marshalClientCheatAbility,
 	packet.IDCraftingData:                      marshalCraftingData,

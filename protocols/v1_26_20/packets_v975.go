@@ -117,48 +117,6 @@ func marshalServerBoundDataDrivenScreenClosed(io *wireIO, raw packet.Packet) {
 	}
 }
 
-func marshalClientBoundDataStore(io *wireIO, raw packet.Packet) {
-	pk := raw.(*packet.ClientBoundDataStore)
-	protocol.FuncIOSlice(io.directional(), &pk.Updates, func(raw protocol.IO, entry *protocol.DataStoreChangeEntry) {
-		legacy := asWireIO(raw)
-		legacy.Varuint32(&entry.ChangeType)
-		switch entry.ChangeType {
-		case protocol.DataStoreChangeTypeUpdate:
-			protocol.Single(raw, &entry.Update)
-		case protocol.DataStoreChangeTypeChange:
-			legacy.String(&entry.Change.DataStoreName)
-			legacy.String(&entry.Change.Property)
-			legacy.Uint32(&entry.Change.UpdateCount)
-			marshalDataStorePropertyValue975(legacy, &entry.Change.NewValue)
-		case protocol.DataStoreChangeTypeRemoval:
-			legacy.String(&entry.Removal.DataStoreName)
-		default:
-			legacy.UnknownEnumOption(entry.ChangeType, "data store change type")
-		}
-	})
-}
-
-func marshalDataStorePropertyValue975(io *wireIO, value *protocol.DataStorePropertyValue) {
-	io.Int32(&value.Type)
-	switch value.Type {
-	case protocol.DataStorePropertyTypeNone:
-	case protocol.DataStorePropertyTypeBool:
-		io.Bool(&value.BoolValue)
-	case protocol.DataStorePropertyTypeInt64:
-		io.Int64(&value.Int64Value)
-	case protocol.DataStorePropertyTypeString:
-		io.String(&value.StringValue)
-	case protocol.DataStorePropertyTypeMap:
-		protocol.FuncIOSlice(io.directional(), &value.MapValue, func(raw protocol.IO, entry *protocol.DataStoreMapEntry) {
-			legacy := asWireIO(raw)
-			legacy.String(&entry.Key)
-			marshalDataStorePropertyValue975(legacy, &entry.Value)
-		})
-	default:
-		io.UnknownEnumOption(value.Type, "data store property type")
-	}
-}
-
 var legacyEasingNames = [...]string{
 	"linear", "spring", "in_quad", "out_quad", "in_out_quad", "in_cubic", "out_cubic", "in_out_cubic",
 	"in_quart", "out_quart", "in_out_quart", "in_quint", "out_quint", "in_out_quint", "in_sine", "out_sine",

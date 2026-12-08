@@ -82,16 +82,6 @@ func downgradePacket(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
 			cloned.Shapes = append(cloned.Shapes, shape)
 		}
 		pk = &cloned
-	case *packet.ClientBoundDataStore:
-		cloned := *current
-		cloned.Updates = make([]protocol.DataStoreChangeEntry, 0, len(current.Updates))
-		for _, entry := range current.Updates {
-			if entry.ChangeType == protocol.DataStoreChangeTypeChange && !isLegacyDataStoreValue(entry.Change.NewValue) {
-				continue
-			}
-			cloned.Updates = append(cloned.Updates, entry)
-		}
-		pk = &cloned
 	case *packet.StartGame:
 		cloned := *current
 		version := Version
@@ -111,22 +101,6 @@ func downgradePacket(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
 func isLegacyShapeData(value protocol.ShapeData) bool {
 	switch value.(type) {
 	case *protocol.LastShape, *protocol.ArrowShape, *protocol.TextShape, *protocol.BoxShape, *protocol.LineShape, *protocol.SphereShape:
-		return true
-	default:
-		return false
-	}
-}
-
-func isLegacyDataStoreValue(value protocol.DataStorePropertyValue) bool {
-	switch value.Type {
-	case protocol.DataStorePropertyTypeNone, protocol.DataStorePropertyTypeBool, protocol.DataStorePropertyTypeInt64, protocol.DataStorePropertyTypeString:
-		return true
-	case protocol.DataStorePropertyTypeMap:
-		for _, entry := range value.MapValue {
-			if !isLegacyDataStoreValue(entry.Value) {
-				return false
-			}
-		}
 		return true
 	default:
 		return false

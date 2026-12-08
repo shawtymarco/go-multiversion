@@ -1,13 +1,16 @@
 package v1_18_0
 
-import "github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+import (
+	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/shawtymarco/go-multiversion/internal/legacypk"
+)
 
 var packetMarshals = map[uint32]packetMarshal{
 	packet.IDItemRegistry:                      marshalItemComponents,
 	packet.IDActorEvent:                        marshalActorEvent,
 	packet.IDAddActor:                          marshalAddActor,
 	packet.IDAddPlayer:                         marshalAddPlayer,
-	packet.IDAddVolumeEntity:                   marshalAddVolumeEntity,
+	legacypk.IDAddVolumeEntity:                 marshalAddVolumeEntity,
 	packet.IDAnimate:                           marshalAnimate,
 	packet.IDBiomeDefinitionList:               marshalBiomeDefinitionList,
 	packet.IDBlockActorData:                    marshalBlockActorData,
@@ -51,7 +54,7 @@ var packetMarshals = map[uint32]packetMarshal{
 	packet.IDPlayerList:                        marshalPlayerList,
 	packet.IDPlayerSkin:                        marshalPlayerSkin,
 	packet.IDPositionTrackingDBServerBroadcast: marshalPositionTrackingDBServerBroadcast,
-	packet.IDRemoveVolumeEntity:                marshalRemoveVolumeEntity,
+	legacypk.IDRemoveVolumeEntity:              marshalRemoveVolumeEntity,
 	packet.IDRequestChunkRadius:                marshalRequestChunkRadius,
 	packet.IDResourcePackClientResponse:        marshalResourcePackClientResponse,
 	packet.IDResourcePacksInfo:                 marshalResourcePacksInfo,

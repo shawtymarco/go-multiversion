@@ -10,7 +10,8 @@ import (
 	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
 )
 
-// Independent bytes from 0a2ecd5633ea1466ff97f6d4718df66ec14d054f.
+// Independent bytes from 0a2ecd5633ea1466ff97f6d4718df66ec14d054f; attribute_layers
+// carries the operation by name, as gophertunnel a3678f5 (#560) corrected.
 // These unchanged target packets must not inherit the new native nested types.
 func TestNativeUpgradeSharedWireOracles(t *testing.T) {
 	fixtures := func() map[string]packet.Packet {
@@ -23,7 +24,7 @@ func TestNativeUpgradeSharedWireOracles(t *testing.T) {
 		}
 	}
 	bodies := map[string]string{
-		"attribute_layers": "AgVsYXllcgABA2ZvZwAAAQAAAAAAAAAAAAAGbGluZWFyAAAAAAA=",
+		"attribute_layers": "AgVsYXllcgABA2ZvZwAAAQhvdmVycmlkZQAAAAAAAAAAAAZsaW5lYXIAAAAAAA==",
 		"boss_event":       "GAAABGJvc3MFY2xlYXIAAAA/AgA=",
 		"camera_presets":   "AQR0ZXN0Fm1pbmVjcmFmdDpmaXJzdF9wZXJzb24BAAAAQAAAAAAAAAAAAAAAAAAAAAAAAAA=",
 		"diagnostics":      "AABwQgAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAATtjAAAAAAAAAAEDcGlnDW1pbmVjcmFmdDpwaWcHAAAAAAAAAAsAAA==",

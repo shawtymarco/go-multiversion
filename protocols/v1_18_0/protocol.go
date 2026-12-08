@@ -5,6 +5,7 @@ package v1_18_0
 import (
 	"encoding/json"
 	"fmt"
+	"github.com/shawtymarco/go-multiversion/internal/legacypk"
 	"github.com/shawtymarco/go-multiversion/internal/packetconv"
 	"sort"
 
@@ -150,7 +151,7 @@ func (p Protocol) Packets(listener bool) packet.Pool {
 		if listener {
 			current = packet.NewClientPool()
 		} else {
-			current = packet.NewServerPool()
+			current = legacypk.NewServerPool()
 		}
 		if constructor, ok := current[id]; ok {
 			targetID := targetPacketID(id)
@@ -185,6 +186,10 @@ func (p Protocol) NewWriter(w minecraft.ByteWriter, shieldID int32) protocol.IO 
 }
 
 func (p Protocol) ConvertToLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
+	return packetconv.Pre12670ToNativeAll(p.toLatest(pk, conn))
+}
+
+func (p Protocol) toLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
 	if _, legacyOnly := pk.(legacyOnlyPacket); legacyOnly {
 		return nil
 	}
@@ -207,6 +212,9 @@ func (p Protocol) ConvertToLatest(pk packet.Packet, conn *minecraft.Conn) []pack
 
 func (p Protocol) ConvertFromLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
 	pk = packetconv.LegacyStartGame(pk)
+	if pk = packetconv.Pre12670(pk); pk == nil {
+		return nil
+	}
 	if packetconv.UnsupportedNativePacket(pk) {
 		return nil
 	}

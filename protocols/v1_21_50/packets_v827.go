@@ -1,6 +1,7 @@
 package v1_21_50
 
 import (
+	"github.com/shawtymarco/go-multiversion/internal/packetio"
 	"strconv"
 
 	"github.com/go-gl/mathgl/mgl32"
@@ -19,7 +20,7 @@ func marshalResourcePackStack(io *wireIO, raw packet.Packet) {
 	io.String(&pk.BaseGameVersion)
 	protocol.SliceUint32Length(io.directional(), &pk.Experiments)
 	io.Bool(&pk.ExperimentsPreviouslyToggled)
-	io.Bool(&pk.IncludeEditorPacks)
+	packetio.LegacyEditorPacks(io, &pk.EditorPackTypes, io.reading)
 }
 
 func marshalActorEvent(io *wireIO, raw packet.Packet) {

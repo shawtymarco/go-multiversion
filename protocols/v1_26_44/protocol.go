@@ -95,6 +95,9 @@ func (p Protocol) ConvertToLatest(pk packet.Packet, conn *minecraft.Conn) []pack
 
 func (p Protocol) ConvertFromLatest(pk packet.Packet, conn *minecraft.Conn) []packet.Packet {
 	pk = packetconv.LegacyStartGame(pk)
+	if pk = packetconv.Pre12670(pk); pk == nil {
+		return nil
+	}
 	gameVersion := ""
 	if conn != nil {
 		gameVersion = conn.ClientData().GameVersion

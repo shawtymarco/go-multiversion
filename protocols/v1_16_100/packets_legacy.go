@@ -6,6 +6,7 @@ import (
 	"github.com/sandertv/gophertunnel/minecraft/nbt"
 	"github.com/sandertv/gophertunnel/minecraft/protocol"
 	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/shawtymarco/go-multiversion/internal/legacypk"
 	"github.com/shawtymarco/go-multiversion/internal/packetconv"
 )
 
@@ -319,7 +320,7 @@ func marshalClientBoundDebugRenderer(io *wireIO, raw packet.Packet) {
 }
 
 func marshalAddVolumeEntity(io *wireIO, raw packet.Packet) {
-	pk := raw.(*packet.AddVolumeEntity)
+	pk := raw.(*legacypk.AddVolumeEntity)
 	runtimeID := uint64(pk.EntityRuntimeID)
 	io.Uint64(&runtimeID)
 	pk.EntityRuntimeID = uint32(runtimeID)
@@ -334,7 +335,7 @@ func marshalAddVolumeEntity(io *wireIO, raw packet.Packet) {
 }
 
 func marshalRemoveVolumeEntity(io *wireIO, raw packet.Packet) {
-	pk := raw.(*packet.RemoveVolumeEntity)
+	pk := raw.(*legacypk.RemoveVolumeEntity)
 	runtimeID := uint64(pk.EntityRuntimeID)
 	io.Uint64(&runtimeID)
 	pk.EntityRuntimeID = uint32(runtimeID)

@@ -3,6 +3,7 @@ package v1_21_100
 import (
 	"bytes"
 	"encoding/hex"
+	"github.com/shawtymarco/go-multiversion/internal/legacypk"
 	"image/color"
 	"os"
 	"os/exec"
@@ -216,7 +217,7 @@ func wireFixtures() []packetFixture {
 			return &packet.UpdateAbilities{AbilityData: protocol.AbilityData{EntityUniqueID: 1, PlayerPermissions: 2, Layers: []protocol.AbilityLayer{{Type: 1, Abilities: 2, Values: 3, FlySpeed: 0.05, WalkSpeed: 0.1}}}}
 		}},
 		{name: "v827/resource_pack_stack", new: func() packet.Packet {
-			return &packet.ResourcePackStack{TexturePackRequired: true, TexturePacks: []protocol.StackResourcePack{{}}, BaseGameVersion: "1.21.102", Experiments: []protocol.ExperimentData{{Name: "test", Enabled: true}}, ExperimentsPreviouslyToggled: true, IncludeEditorPacks: true}
+			return &packet.ResourcePackStack{TexturePackRequired: true, TexturePacks: []protocol.StackResourcePack{{}}, BaseGameVersion: "1.21.102", Experiments: []protocol.ExperimentData{{Name: "test", Enabled: true}}, ExperimentsPreviouslyToggled: true, EditorPackTypes: packet.EditorPackTypeCore}
 		}},
 		{name: "v827/actor_event", new: func() packet.Packet {
 			return &packet.ActorEvent{EntityRuntimeID: 1, EventType: packet.ActorEventHurt, EventData: -2, FireAtPosition: protocol.Option(mgl32.Vec3{1, 2, 3})}
@@ -445,7 +446,7 @@ func TestHistoricalGophertunnelZeroValuePools(t *testing.T) {
 		listener bool
 		pool     packet.Pool
 	}{
-		{name: "server", pool: packet.NewServerPool()},
+		{name: "server", pool: legacypk.NewServerPool()},
 		{name: "client", listener: true, pool: packet.NewClientPool()},
 	} {
 		t.Run(direction.name, func(t *testing.T) {

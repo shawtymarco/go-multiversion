@@ -4,6 +4,7 @@ import (
 	"github.com/sandertv/gophertunnel/minecraft/nbt"
 	"github.com/sandertv/gophertunnel/minecraft/protocol"
 	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/shawtymarco/go-multiversion/internal/legacypk"
 )
 
 func marshalAgentAction766(io *wireIO, raw packet.Packet) {
@@ -38,7 +39,7 @@ func marshalJigsawStructureData766(io *wireIO, raw packet.Packet) {
 }
 
 func marshalRemoveVolumeEntity766(io *wireIO, raw packet.Packet) {
-	pk := raw.(*packet.RemoveVolumeEntity)
+	pk := raw.(*legacypk.RemoveVolumeEntity)
 	runtimeID := uint64(pk.EntityRuntimeID)
 	io.Uint64(&runtimeID)
 	pk.EntityRuntimeID = uint32(runtimeID)

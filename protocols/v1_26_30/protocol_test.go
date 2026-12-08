@@ -3,6 +3,7 @@ package v1_26_30
 import (
 	"bytes"
 	"encoding/hex"
+	"github.com/shawtymarco/go-multiversion/internal/legacypk"
 	"image/color"
 	"os"
 	"os/exec"
@@ -310,7 +311,7 @@ func TestHistoricalGophertunnelZeroValuePools(t *testing.T) {
 		listener bool
 		pool     packet.Pool
 	}{
-		{name: "server", pool: packet.NewServerPool()},
+		{name: "server", pool: legacypk.NewServerPool()},
 		{name: "client", listener: true, pool: packet.NewClientPool()},
 	} {
 		t.Run(direction.name, func(t *testing.T) {

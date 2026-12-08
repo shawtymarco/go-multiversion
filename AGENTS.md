@@ -34,16 +34,19 @@ fork replacement. See `docs/upstream-integration.md` for release gates.
 
 The current compatibility family is:
 
-- Stable Minecraft 1.26.60 / protocol 2225 is the current native model. See
-  `versions/1.26.60-native.md` and `data/v2225/manifest.json` for exact source locks.
+- Minecraft 1.26.70 / protocol 2259 is the current native model. See
+  `versions/1.26.70-native.md` for exact source locks and the frozen 2225 deltas.
   Native block IDs use Dragonfly's hash bridge; historical adapters map directly
   to their own numeric registries. Real-client checks remain a separate gate.
-- The outgoing 1.26.50–1.26.52 / 2193 adapter lives in `protocols/v1_26_50` and is
-  included in registry-aware catalogues. `data/v2193` freezes its original data.
+- The outgoing 1.26.60 / 2225 adapter lives in `protocols/v1_26_60`; `data/v2225` and
+  `versions/1.26.60-native.md` freeze its data and sources. Every historical adapter
+  applies `packetconv.Pre12670` after its own conversions.
+- Minecraft 1.26.50–1.26.52 / 2193 lives in `protocols/v1_26_50`, chained in front of
+  the frozen 2225 wire. `data/v2193` freezes its original data.
 - `data/native2223` and `data/native2225` are retained Preview acquisitions.
   Do not install those snapshots as stable native data or alter their provenance.
 
-- Outgoing stable baseline, Minecraft 1.26.50 / protocol 2193: gophertunnel fork at `9e7f280` (upstream `80c811b`), with
+- Minecraft 1.26.50 / protocol 2193 baseline: gophertunnel fork at `9e7f280` (upstream `80c811b`), with
   Dragonfly data at `4c7b5074`. See `versions/1.26.5x.yaml` for the stable lock
   and [debug renderer compatibility](docs/debug-renderer.md) for the native API correction and historical wire oracles.
 - Minecraft 1.26.45 / protocol 2169: historical `v1_26_45` adapter with the
