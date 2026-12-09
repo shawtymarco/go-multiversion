@@ -12,7 +12,7 @@ import (
 // The native protocol remains accepted by gophertunnel itself.
 type Config struct {
 	// MinimumProtocol is an inclusive protocol ID floor. Zero enables the full
-	// modern catalogue (or the legacytransport opt-in catalogue). A floor never
+	// catalogue (without 419/475/486 in upstreamtransport builds). A floor never
 	// adds support for an unlisted protocol.
 	MinimumProtocol int32
 }
@@ -26,8 +26,8 @@ func (c Config) Validate() error {
 }
 
 // ProtocolsWithRegistries builds the supported catalogue and applies the
-// configured floor. Login-first clients are included only in legacytransport
-// builds, which require the separately documented transport fork.
+// configured floor. Login-first clients are excluded only in upstreamtransport
+// builds, which serve consumers on upstream gophertunnel.
 func (c Config) ProtocolsWithRegistries(native mapping.BlockRegistry, items []protocol.ItemEntry) ([]minecraft.Protocol, error) {
 	if err := c.Validate(); err != nil {
 		return nil, err

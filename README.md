@@ -45,7 +45,7 @@ RakNet/NetherNet session owner, implementation history and integration gates.
 The core module replaces gophertunnel with **shawtymarco/gophertunnel** main, which carries upstream
 PR 563 (1.26.70) until upstream publishes it. Consumers must apply the same replacement.
 The default registry-aware catalogue includes the supported **1.21.40+** families
-(protocol 748 and newer). Native is 1.26.70 / protocol 2259.
+(protocol 748 and newer) and the Login-first 419/475/486 families. Native is 1.26.70 / protocol 2259.
 
 ```go
 adapters, err := (multiversion.Config{MinimumProtocol: 748}).ProtocolsWithRegistries(blocks, items)
@@ -87,17 +87,16 @@ encodes chunks. `Enable` replaces existing listeners; explicit listener composit
 is available. NetherNet integration and real-client gameplay checks remain separate
 work. See [source locks and release gates](docs/upstream-integration.md).
 
-### Optional legacy transport
+### Legacy transport
 
-Protocols 486, 475 and 419 retain their historical codecs, snapshots and wire tests,
-but are **not advertised by the default catalogue**. Direct constructors are codec
-APIs, not a promise that upstream gophertunnel accepts their Login-first sessions.
-Existing consumers that need these families must explicitly choose both the
-`legacytransport` build tag and the compatible transport fork:
+Protocols 486, 475 and 419 are advertised by the default catalogue because the root
+module already requires the shawtymarco gophertunnel transport fork, which accepts their
+Login-first sessions and provides the 419 CFB8 cipher. Consumers must apply the same
+replacement. A consumer on upstream gophertunnel builds with `upstreamtransport`, which
+removes those three families from the catalogue:
 
 ```text
-go mod edit -replace=github.com/sandertv/gophertunnel=github.com/shawtymarco/gophertunnel@v1.57.1-0.20261028052605-1fa0b31e78a8
-go test -tags=legacytransport ./...
+go test -tags=upstreamtransport ./...
 ```
 
 The tag restores their catalogue entries and the 1.16 CFB8 capability. It does not

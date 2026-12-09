@@ -44,8 +44,8 @@ repacked without changing world chunks. Border/NBT bytes and sub-chunk indices
 are preserved. Unexpected cached payloads fail closed. Existing native cache
 hashes are never reused after translation.
 
-Only the catalogue's 1.21.40+ families and native 1.26.60 are enabled. The
-`legacytransport` tag does not extend this module. NetherNet listener setup is
+Only the catalogue's 1.21.40+ families and native 1.26.60 are enabled. This module does not
+enable 419/475/486 even though the core default catalogue does. NetherNet listener setup is
 not implemented here. A later upstream encoder/hash change must be audited
 before advancing the Dragonfly pin; applying these conversions twice is invalid.
 

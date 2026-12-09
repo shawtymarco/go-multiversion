@@ -25,11 +25,10 @@ source locks and independent byte oracles remain applicable.
 
 ## Implemented ownership change
 
-The root module no longer replaces gophertunnel. Its default registry-aware
-catalogue includes only protocol 748 and newer. Historical 419/475/486 codecs
-remain buildable and tested, but registering them requires an explicit transport
-decision. `legacytransport` restores their catalogue entries and the 419 CFB8
-method; that opt-in still requires the old transport fork.
+From 1.26.70 the root module replaces gophertunnel with the shawtymarco transport fork
+again, and the default catalogue includes 419/475/486 with the 419 CFB8 method. The
+former `legacytransport` opt-in became the `upstreamtransport` opt-out, which keeps only
+protocol 748 and newer for consumers on upstream gophertunnel.
 
 The optional `dragonfly` module uses Config.Listeners and session.Conn rather than
 fork-specific AcceptedProtocolsProvider or pre-hash encoder hooks. The actual

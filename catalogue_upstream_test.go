@@ -1,4 +1,4 @@
-//go:build !legacytransport
+//go:build upstreamtransport
 
 package multiversion_test
 

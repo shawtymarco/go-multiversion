@@ -16,10 +16,10 @@ gophertunnel-based servers.
 
 ## Protocol work
 
-The default build uses upstream gophertunnel (master `0e179fc4bb08`) and advertises only the
-configured 1.21.40+ families. Protocols 419/475/486 are opt-in through
-`legacytransport` and still require the transport fork. Their wire/data tests
-remain in the default suite. The optional `dragonfly/` module pins upstream Dragonfly master
+The root module replaces gophertunnel with the shawtymarco transport fork (required for
+1.26.70), so the default build advertises the 1.21.40+ families and the Login-first
+419/475/486 families. The `upstreamtransport` tag removes 419/475/486 and the 419 CFB8 method
+for consumers on upstream gophertunnel; their wire/data tests stay in both suites. The optional `dragonfly/` module pins upstream Dragonfly master
 (`106fdc28d09a`, PR 1481 merged); validate it with `go test ./...` in `dragonfly/`, not a production
 fork replacement. See `docs/upstream-integration.md` for release gates.
 

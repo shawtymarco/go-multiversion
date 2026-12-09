@@ -1,4 +1,4 @@
-//go:build legacytransport
+//go:build !upstreamtransport
 
 package v1_16_100
 

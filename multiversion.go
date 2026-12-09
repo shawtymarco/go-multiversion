@@ -194,9 +194,9 @@ func V1_21_130WithBlockRegistry(native mapping.BlockRegistry) (minecraft.Protoco
 	return v1_21_130.NewWithBlockRegistry(native)
 }
 
-// ProtocolsWithBlockRegistry returns the modern non-native catalogue configured
-// against the current block registry. The legacytransport build adds 419/475/486
-// and requires the separately documented transport fork.
+// ProtocolsWithBlockRegistry returns the non-native catalogue configured against
+// the current block registry. It includes 419/475/486, which need the transport
+// fork, unless built with upstreamtransport.
 func ProtocolsWithBlockRegistry(native mapping.BlockRegistry) ([]minecraft.Protocol, error) {
 	u60, err := v1_26_60.NewWithBlockRegistry(native)
 	if err != nil {
@@ -256,7 +256,7 @@ func ProtocolsWithBlockRegistry(native mapping.BlockRegistry) ([]minecraft.Proto
 
 // ProtocolsWithRegistries returns the configured catalogue after eagerly
 // validating the current block and item registries. By default it includes
-// protocol 748 and newer; legacytransport adds the Login-first families.
+// protocol 748 and newer plus the Login-first families; upstreamtransport removes them.
 func ProtocolsWithRegistries(native mapping.BlockRegistry, nativeItems []protocol.ItemEntry) ([]minecraft.Protocol, error) {
 	u60, err := v1_26_60.NewWithRegistries(native, nativeItems)
 	if err != nil {
