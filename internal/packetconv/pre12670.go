@@ -18,6 +18,8 @@ import (
 //     schema with flat variables, and no lossless mapping to the old schema exists.
 //   - String attributes, new in 2259, are removed from attribute layer syncs.
 //   - The new ice_caves biome definition is removed, keeping string indices intact.
+//   - Voxel shapes are emptied: their 2259 handles are unverified on older clients,
+//     which received an empty VoxelShapes packet before 2259.
 func Pre12670(pk packet.Packet) packet.Packet {
 	if pk.ID() > packet.IDServerboundRegisterAudioContent {
 		return nil
@@ -29,6 +31,10 @@ func Pre12670(pk packet.Packet) packet.Packet {
 		return withoutStringAttributes(current)
 	case *packet.BiomeDefinitionList:
 		return withoutBiomes(current, "ice_caves")
+	case *packet.VoxelShapes:
+		if len(current.Shapes) != 0 || len(current.NameMap) != 0 || current.CustomShapeCount != 0 {
+			return &packet.VoxelShapes{}
+		}
 	}
 	return pk
 }

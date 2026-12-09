@@ -2,8 +2,8 @@
 
 ## Exact sources
 
-- Core native wire: shawtymarco/gophertunnel main `d829ed7`, upstream master `9a1b0b4` plus
-  PR 563 (1.26.70 / protocol 2259); see `versions/1.26.70-native.md`. Before 1.26.70 the
+- Core native wire: shawtymarco/gophertunnel main `6e701dd`, upstream v1.64.0 (`50defa7`,
+  PR 563, 1.26.70 / protocol 2259) plus the fork transport; see `versions/1.26.70-native.md`. Before 1.26.70 the
   root module used upstream master `0e179fc4bb08` (1.26.60 / 2225) with no replacement.
 - Previous transport fork: `1fa0b31e78a8e76dc261e86792aacd3c2da8ff25`.
   Its diff against the native upstream commit contains legacy negotiation and

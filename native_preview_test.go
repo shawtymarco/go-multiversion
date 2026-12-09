@@ -83,3 +83,37 @@ func TestNative12670ContentExclusionAcrossHistoricalAdapters(t *testing.T) {
 		})
 	}
 }
+
+// Native 1.26.70 sends the vanilla 1.26.70 voxel shapes before StartGame. Their
+// handles are not verified against older clients, so those keep the empty
+// packet they received before 1.26.70.
+func TestNative12670VoxelShapesStayEmptyForHistoricalClients(t *testing.T) {
+	shapes := &packet.VoxelShapes{
+		Shapes:           []protocol.VoxelShape{{XCoordinates: []float32{0, 1}, YCoordinates: []float32{0, 1}, ZCoordinates: []float32{0, 1}}},
+		NameMap:          []protocol.VoxelShapeNameEntry{{Name: "minecraft:unit_cube", ID: 0}},
+		CustomShapeCount: 1,
+	}
+	for _, adapter := range append(wireAdaptersPreview(), multiversion.V1_26_60()) {
+		t.Run(adapter.Ver(), func(t *testing.T) {
+			encode := func(pk packet.Packet) [][]byte {
+				var out [][]byte
+				for _, converted := range adapter.ConvertFromLatest(pk, nil) {
+					if converted.ID() != packet.IDVoxelShapes {
+						t.Fatalf("voxel shapes converted to packet %d", converted.ID())
+					}
+					var body bytes.Buffer
+					converted.Marshal(adapter.NewWriter(&body, 0))
+					out = append(out, body.Bytes())
+				}
+				return out
+			}
+			got, want := encode(shapes), encode(&packet.VoxelShapes{})
+			if len(got) != len(want) || (len(got) == 1 && !bytes.Equal(got[0], want[0])) {
+				t.Fatalf("native voxel shapes leaked: got %x, want %x", got, want)
+			}
+			if len(shapes.Shapes) != 1 || len(shapes.NameMap) != 1 || shapes.CustomShapeCount != 1 {
+				t.Fatal("input voxel shapes mutated")
+			}
+		})
+	}
+}
