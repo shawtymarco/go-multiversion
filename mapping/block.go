@@ -166,6 +166,11 @@ func newBlockMapper(native BlockRegistry, historical []BlockState, sortTarget bo
 					}
 				}
 			}
+			if !ok && removedNativeIdentifiers[upgraded.Name] {
+				// The native registry no longer has this block. The native
+				// server never sends it, so only inbound target IDs resolve here.
+				nativeRuntimeID, ok = native.AirRuntimeID(), true
+			}
 			if !ok {
 				if len(unresolved) < 32 {
 					unresolved = append(unresolved, fmt.Sprintf("%s%v (RID %d) -> %s%v", state.Name, state.Properties, targetRuntimeID, upgraded.Name, upgraded.Properties))
@@ -437,6 +442,22 @@ func nativeCompatibilityVariants(properties map[string]any) []map[string]any {
 		withVertical["minecraft:connection_down"] = false
 		variants = append(variants, withVertical)
 	}
+	// Native 1.26.70 moved two client-derived states into the server registry:
+	// whether a repeater is locked and whether scaffolding renders its bottom.
+	if _, repeater := properties["repeater_delay"]; repeater {
+		if _, exists := properties["locked"]; !exists {
+			withLock := cloneProperties(properties)
+			withLock["locked"] = uint8(0)
+			variants = append(variants, withLock)
+		}
+	}
+	if _, scaffolding := properties["stability_check"]; scaffolding {
+		if _, exists := properties["bottom"]; !exists {
+			withBottom := cloneProperties(properties)
+			withBottom["bottom"] = uint8(0)
+			variants = append(variants, withBottom)
+		}
+	}
 	if _, wire := properties["redstone_signal"]; wire {
 		withWire := cloneProperties(properties)
 		for _, key := range []string{"redstone_north", "redstone_east", "redstone_south", "redstone_west"} {
@@ -459,7 +480,21 @@ func stripNativeCompatibilityProperties(properties map[string]any) map[string]an
 	for _, key := range []string{"redstone_north", "redstone_east", "redstone_south", "redstone_west"} {
 		delete(stripped, key)
 	}
+	if _, repeater := stripped["repeater_delay"]; repeater {
+		delete(stripped, "locked")
+	}
+	if _, scaffolding := stripped["stability_check"]; scaffolding {
+		delete(stripped, "bottom")
+	}
 	return stripped
+}
+
+// removedNativeIdentifiers lists historical blocks and items the native registry
+// dropped. Their target IDs fall back (blocks to air, items to target-only) instead
+// of failing the mapping.
+// Disc press states existed in 1.26.60 (2225) but not in native 1.26.70.
+var removedNativeIdentifiers = map[string]bool{
+	"minecraft:disc_press": true,
 }
 
 func fnv1String(value string) uint64 {

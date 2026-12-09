@@ -158,7 +158,9 @@ func newItemMapperWithResolver(native []protocol.ItemEntry, target map[string]Ta
 		name := targetNames[targetRuntimeID]
 		nativeRuntimeID, ok := nativeByName[name]
 		if !ok {
-			missing = append(missing, fmt.Sprintf("%d=%s->%s", targetRuntimeID, targetWireNames[targetRuntimeID], name))
+			if !removedNativeIdentifiers[name] {
+				missing = append(missing, fmt.Sprintf("%d=%s->%s", targetRuntimeID, targetWireNames[targetRuntimeID], name))
+			}
 			targetFallbacks = append(targetFallbacks, TargetItemFallback{TargetRuntimeID: targetRuntimeID, WireName: targetWireNames[targetRuntimeID], ResolvedName: name})
 			continue
 		}

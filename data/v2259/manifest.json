@@ -1,0 +1,70 @@
+{
+  "schema_version": 1,
+  "protocol_id": 2259,
+  "game_versions": [
+    "1.26.70"
+  ],
+  "source_repository": "https://github.com/shawtymarco/dragonfly",
+  "source_commit": "805130c9280e42afe99d1f30208536fadfc89d88",
+  "upstream_source": "df-mc/dragonfly PR 1497, 2cb05f143a88c916c8c65d0b76c3c9b0cf17f335",
+  "encoding": "NetworkLittleEndian",
+  "ordering": "Native runtime uses typed block-state hashes; embedded order is not a network ID",
+  "snapshots": [
+    {
+      "file": "block_states.nbt",
+      "source_path": "server/world/block_states.nbt",
+      "git_blob": "61846b2269d9e4f029326864cd53537e158f7f2b",
+      "bytes": 3616312,
+      "sha256": "51dd86845922794a3973aeed9b84a88be596b048255757dd9f880112aac9c9d6",
+      "encoding": "NetworkLittleEndian"
+    },
+    {
+      "file": "vanilla_items.nbt",
+      "source_path": "server/world/vanilla_items.nbt",
+      "git_blob": "120e20b764efa409586dcc580c85d36ebc7b2b93",
+      "bytes": 209400,
+      "sha256": "266ebcc21dc1a211e60ebff442edd76d194fa9ac51a4fce3ad937959d01905d0",
+      "encoding": "NetworkLittleEndian"
+    },
+    {
+      "file": "creative_items.nbt",
+      "source_path": "server/item/creative/creative_items.nbt",
+      "git_blob": "1d1fe0ca5e948a06a8d5f124249412be172bf6e1",
+      "bytes": 164168,
+      "sha256": "3b237f08287e8c0a15cc3ba6e3ae929f118463ab16bbe404594942ae96196e5b",
+      "encoding": "NetworkLittleEndian"
+    },
+    {
+      "file": "crafting_data.nbt",
+      "source_path": "server/item/recipe/crafting_data.nbt",
+      "git_blob": "650a694762280a364b22126ed3a64eb59b48286f",
+      "bytes": 1317149,
+      "sha256": "9b274573f0f98fe113e3441b7e75abe3be738ae7cc7e6e26daecf8d8e92d0335",
+      "encoding": "NetworkLittleEndian"
+    },
+    {
+      "file": "potion_data.nbt",
+      "source_path": "server/item/recipe/potion_data.nbt",
+      "git_blob": "93da9f749fd4548e365c791785561ff61504f1b7",
+      "bytes": 33222,
+      "sha256": "74960c4f1af8f2d8aecd08ee05c198adec61f1cd4b5b27d2100d2c78c4ae8c0f",
+      "encoding": "NetworkLittleEndian"
+    },
+    {
+      "file": "item_tags.json",
+      "source_path": "server/item/recipe/item_tags.json",
+      "git_blob": "d325bce893b1989c927e3cb89e562baf8e0700bf",
+      "bytes": 47825,
+      "sha256": "68346f7869e34db68d2f55f25aa506e8d155ab280cef9abdd1e122c7f60d0e34",
+      "encoding": "JSON"
+    },
+    {
+      "file": "data_driven_blocks.nbt",
+      "source_path": "server/world/data_driven_blocks.nbt",
+      "git_blob": "e2a60bf05887c3a731d838dbbf754fbf92852b3c",
+      "bytes": 97619,
+      "sha256": "7957ee3e6ce37885bf0f51cdd33fc598daac070c9352b16a7bb165e82114be94",
+      "encoding": "LittleEndian"
+    }
+  ]
+}

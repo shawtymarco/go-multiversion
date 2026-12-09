@@ -13,7 +13,7 @@ import (
 	"github.com/sandertv/gophertunnel/minecraft/protocol"
 	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
 	multiversion "github.com/shawtymarco/go-multiversion"
-	native "github.com/shawtymarco/go-multiversion/data/v2225"
+	native "github.com/shawtymarco/go-multiversion/data/v2259"
 	"github.com/shawtymarco/go-multiversion/mapping"
 )
 

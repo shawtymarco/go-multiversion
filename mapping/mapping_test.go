@@ -247,3 +247,39 @@ func TestItemMapperAllowsExplicitTargetOnlyEntries(t *testing.T) {
 		t.Fatalf("target-only fallback report: %#v", fallbacks)
 	}
 }
+
+func TestBlockMapperBridgesNative12670ServerStates(t *testing.T) {
+	repeater := func(locked uint8) map[string]any {
+		return map[string]any{"minecraft:cardinal_direction": "north", "repeater_delay": int32(1), "locked": locked}
+	}
+	scaffolding := func(bottom uint8) map[string]any {
+		return map[string]any{"stability": int32(2), "stability_check": uint8(1), "bottom": bottom}
+	}
+	native := testBlockRegistry{states: []BlockState{
+		{Name: "minecraft:air"},
+		{Name: "minecraft:unpowered_repeater", Properties: repeater(0)},
+		{Name: "minecraft:unpowered_repeater", Properties: repeater(1)},
+		{Name: "minecraft:scaffolding", Properties: scaffolding(0)},
+		{Name: "minecraft:scaffolding", Properties: scaffolding(1)},
+	}}
+	target := []BlockState{
+		{Name: "minecraft:air"},
+		{Name: "minecraft:unpowered_repeater", Properties: map[string]any{"minecraft:cardinal_direction": "north", "repeater_delay": int32(1)}},
+		{Name: "minecraft:scaffolding", Properties: map[string]any{"stability": int32(2), "stability_check": uint8(1)}},
+		{Name: "minecraft:disc_press", Properties: map[string]any{"minecraft:cardinal_direction": "east"}},
+	}
+	mapper, err := NewBlockMapperWithTargetOrder(native, target)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for targetRID, wantNative := range map[uint32]uint32{1: 1, 2: 3, 3: native.air} {
+		if got, ok := mapper.TargetToNative(targetRID); !ok || got != wantNative {
+			t.Fatalf("target RID %d mapped to native %d/%t, want %d", targetRID, got, ok, wantNative)
+		}
+	}
+	for nativeRID, wantTarget := range map[uint32]uint32{1: 1, 2: 1, 3: 2, 4: 2} {
+		if got, exact := mapper.NativeToTarget(nativeRID); !exact || got != wantTarget {
+			t.Fatalf("native RID %d mapped to target %d/%t, want %d", nativeRID, got, exact, wantTarget)
+		}
+	}
+}
