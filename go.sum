@@ -54,8 +54,8 @@ github.com/pion/webrtc/v4 v4.2.26 h1:RX3FUQVHhr488sgPFJWthbbtxpuYNm3XAgYDEj4RDyQ
 github.com/pion/webrtc/v4 v4.2.26/go.mod h1:vH5Fn0zOZ8LuLhIPEtsLkoYkwnvubV4TX+ZtjV5Jqgk=
 github.com/sandertv/go-raknet v1.15.2-0.20260705184311-0d1fd09e2cf6 h1:Oj7QsiwWTOLmCpOjjmW0Qwde4BE8F5+Kjz817qzICyk=
 github.com/sandertv/go-raknet v1.15.2-0.20260705184311-0d1fd09e2cf6/go.mod h1:/yysjwfCXm2+2OY8mBazLzcxJ3irnylKCyG3FLgUPVU=
-github.com/shawtymarco/gophertunnel v1.57.1-0.20261209030944-6e701dd47016 h1:+7Qr6O5PBf4RGWZhyX7E8TNBTMuu9A4dow7KOvemX20=
-github.com/shawtymarco/gophertunnel v1.57.1-0.20261209030944-6e701dd47016/go.mod h1:OpxxoP/hK8wJiy63u9ZADh3yZ/d1KpoZOY+m60e3zpc=
+github.com/shawtymarco/gophertunnel v1.57.1-0.20261210075041-6235b3f6520e h1:vdAt6qUJ5ebVytVyctL5soqK1S9MXlzetJ315B7JYBo=
+github.com/shawtymarco/gophertunnel v1.57.1-0.20261210075041-6235b3f6520e/go.mod h1:OpxxoP/hK8wJiy63u9ZADh3yZ/d1KpoZOY+m60e3zpc=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 github.com/wlynxg/anet v0.0.5 h1:J3VJGi1gvo0JwZ/P1/Yc/8p63SoW98B5dHkYDmpgvvU=
