@@ -98,6 +98,10 @@ func TestZeroValuePacketSweep(t *testing.T) {
 						t.Fatalf("%s left %d unread bytes", describe(decoded), reader.Len())
 					}
 
+					// The bytes may differ: a zero value may decode into a normalised
+					// packet, as readers fill defaults such as OverrideAppearance or
+					// widen input flag bitsets. TestSampleRoundTrip asserts byte
+					// stability for realistic packets.
 					var again bytes.Buffer
 					func() {
 						defer func() {
@@ -107,11 +111,6 @@ func TestZeroValuePacketSweep(t *testing.T) {
 						}()
 						decoded.Marshal(p.NewWriter(&again, 0))
 					}()
-					if !bytes.Equal(again.Bytes(), encoded) {
-						// A zero value may decode into a normalised packet: readers fill
-						// defaults such as OverrideAppearance or widen input flag bitsets.
-						// TestSampleRoundTrip asserts byte stability for realistic packets.
-					}
 				})
 			}
 		}

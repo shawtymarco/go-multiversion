@@ -116,7 +116,7 @@ func TestOversizedWireLengthsRejected(t *testing.T) {
 			// count and the runtime grew the heap past 20 GB before the OS
 			// killed the worker.
 			payload: []byte{0x30, 0x92, 0x92, 0x92, 0x92, 0x30, 0x30, 0x30},
-							targetID: func(p minecraft.Protocol) (uint32, bool) {
+			targetID: func(p minecraft.Protocol) (uint32, bool) {
 				out := p.ConvertFromLatest(&packet.SetActorData{
 					EntityRuntimeID: 1,
 					EntityMetadata:  protocol.EntityMetadata{protocol.EntityDataKeyFlags: int64(0)},

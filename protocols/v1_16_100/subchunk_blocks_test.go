@@ -11,7 +11,7 @@ import (
 // replacement for the sub-chunk batch packet: 1.16.100 predates the sub-chunk
 // request system, so a batch has to reach the client as UpdateBlock packets.
 func TestUpdateSubChunkBlocksExpandsToPerBlockUpdates(t *testing.T) {
-	runtime, err := newRuntimeData(protocol419IntegrationBlockRegistry(t), []protocol.ItemEntry{{Name: "minecraft:stone", RuntimeID: 1}}, MappingOptions{})
+	runtime, err := newRuntimeData(protocol419IntegrationBlockRegistry(t), []protocol.ItemEntry{{Name: "minecraft:stone", RuntimeID: 1}})
 	if err != nil {
 		t.Fatal(err)
 	}

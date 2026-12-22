@@ -174,19 +174,6 @@ func decodeWithAdapter(p minecraft.Protocol, listener bool, id uint32, payload [
 	return pk, nil
 }
 
-// firstDifference reports the offset of the first differing byte, or -1.
-func firstDifference(a, b []byte) int {
-	for index := 0; index < len(a) && index < len(b); index++ {
-		if a[index] != b[index] {
-			return index
-		}
-	}
-	if len(a) != len(b) {
-		return min(len(a), len(b))
-	}
-	return -1
-}
-
 // TestSampleRoundTrip drives realistic clientbound packets through the
 // production path: conversion, adapter wire encoding, adapter decoding and
 // conversion back. The wire bytes must be stable across the cycle, and the
