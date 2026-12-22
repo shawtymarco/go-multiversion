@@ -45,6 +45,12 @@ def module_check() -> None:
         run(["go", "mod", "tidy", "-diff"], path)
 
 
+def build(path: Path, env=None) -> None:
+    # The null device discards executables. An output directory would fail in
+    # modules that only hold libraries.
+    run(["go", "build", "-mod=readonly", "-o", os.devnull, "./..."], path, env=env)
+
+
 def test(race: bool = False) -> None:
     for path in modules():
         args = ["go", "test", "-mod=readonly", "-count=1", "-timeout=5m"]
@@ -55,8 +61,7 @@ def test(race: bool = False) -> None:
         run(args + ["./..."], path)
         if not race:
             run(["go", "vet", "-mod=readonly", "./..."], path)
-            with tempfile.TemporaryDirectory(prefix="gomv-build-") as output:
-                run(["go", "build", "-mod=readonly", "-o", output + os.sep, "./..."], path)
+            build(path)
 
 
 def lint() -> None:
@@ -112,9 +117,7 @@ def portability() -> None:
     for target in ("linux", "windows", "darwin"):
         env = dict(os.environ, GOOS=target, GOARCH="arm64", CGO_ENABLED="0")
         for path in modules():
-            # Build commands produce executables only in the temporary output directory.
-            with tempfile.TemporaryDirectory(prefix="gomv-build-") as output:
-                run(["go", "build", "-mod=readonly", "-o", output + os.sep, "./..."], path, env=env)
+            build(path, env=env)
 
 
 def transport() -> None:
