@@ -10,8 +10,8 @@
   encryption, receive-order/spawn fixes, GameData synchronization, configurable
   MTU, skin normalization and dual-transport lifecycle changes. Switching to
   upstream does not imply these unrelated fixes were merged or are unnecessary.
-- Official Dragonfly master: `106fdc28d09a` (v0.11.7-0.20261104184903), which includes the merged PR 1481
-  (2026-10-28); the `dragonfly` module builds and passes its tests against it with no replacement.
+- Official Dragonfly master: `c57ad881c65c` (v0.11.7-0.20261215012305), which includes the merged PR 1497
+  (1.26.70). The `dragonfly` module pins it and applies the root module's gophertunnel replacement.
 - Compatible native Dragonfly PR source: df-mc/dragonfly PR 1481,
   `d86aefd9ff9b6a357d6dfadab2093af811545256`.
   This is the same stable registry source already locked in `data/v2225`.
@@ -55,9 +55,8 @@ registry; no version chaining is introduced.
 
 ## Validation and remaining gates
 
-The root tests and vet run against upstream gophertunnel. The optional module's
-dedicated CI runner substitutes the exact PR source in a temporary modfile only.
-It checks:
+CI runs the tests, vet, lint, race and portability checks for the optional module as for
+every other module. Its tests check:
 
 - palette round trips, high-bit hashes, deduplication/width changes, invalid
   indices, truncation, biome reuse and preserved NBT tails;
@@ -69,7 +68,7 @@ It checks:
 
 The Dragonfly PR is merged and the module pins official Dragonfly master. Before publishing this module,
 remove the workspace core replacement (`replace github.com/shawtymarco/go-multiversion => ..`), pin a
-published core revision and rerun ordinary builds with no replacement. The root module can be released
+published core revision and rerun the ordinary builds. The root module can be released
 independently.
 
 Real Mojang clients, custom resource-pack content, sustained chunk traffic,

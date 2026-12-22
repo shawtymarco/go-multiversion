@@ -58,7 +58,6 @@ python tools/ci/check.py modules
 python tools/ci/check.py test
 python tools/ci/check.py oracles
 python tools/ci/check.py portability
-python tools/ci/upstream_dragonfly.py
 ```
 
 `lint` also needs the pinned golangci-lint executable. `race` and `transport`
@@ -66,10 +65,8 @@ require a working race/cgo toolchain. Module discovery uses tracked go.mod files
 new oracle modules must also join `tools/ci/oracles.json`, otherwise reproducibility
 validation fails.
 
-The `dragonfly` module is excluded from ordinary module discovery while upstream
-PR 1481 is pending. Its dedicated runner uses a temporary modfile for the locked
-PR source and executes tests, vet and build in each OS test job. This is explicit
-PR validation, not evidence that official Dragonfly master currently builds.
+The `dragonfly` module pins official Dragonfly master and is checked like every other
+module. Advance its Dragonfly pin together with the root gophertunnel replacement.
 
 For dual public transports, see [the proposed RakNet/NetherNet admission design](dual-transport.md).
 Automated library checks do not establish actual-client or deployment support.

@@ -77,9 +77,8 @@ if err := mvdragonfly.Enable(&conf, uc.Network.Address); err != nil {
 srv := conf.New()
 ```
 
-Dragonfly [PR 1481](https://github.com/df-mc/dragonfly/pull/1481) (1.26.60) was merged upstream on 2026-10-28.
-The module still pins upstream Dragonfly master `106fdc28d09a` and gophertunnel `0e179fc4bb08` (1.26.60);
-it does not build against the current core until those pins move to 1.26.70 sources. The core module has no Dragonfly dependency and is usable independently. Existing fork integrations
+The module pins upstream Dragonfly master `c57ad881c65c` (1.26.70) and applies the same gophertunnel
+replacement as the core. The core module has no Dragonfly dependency and is usable independently. Existing fork integrations
 can continue using their generic hooks.
 
 The new adapter uses RakNet and disables client chunk caching before Dragonfly

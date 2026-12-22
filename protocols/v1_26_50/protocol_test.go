@@ -11,6 +11,15 @@ import (
 	"testing"
 )
 
+// correctedOracles holds the attribute payloads that the locked source of
+// native2193.json encodes wrongly. The game writes the operation by name, which
+// gophertunnel #560 (a3678f5) corrected and PocketMine-MP's BedrockProtocol also does.
+var correctedOracles = map[string]string{
+	"attribute-constant":   "0208636f6e7374616e74000103666f67000001086f76657272696465000000000000000000066c696e65617200000000000000",
+	"attribute-transition": "020a7472616e736974696f6e000103666f6701010000803f086f766572726964650000010000803f086f766572726964650000010100000040086f766572726964650000030000002800000006737072696e6700000000000000",
+	"attribute-noise":      "0001056e6f69736501056e6f69736500000000000000000000000103666f6701010000803f086f766572726964650000010000803f086f766572726964650000010100000040086f766572726964650000030000002800000006737072696e6705000000010000",
+}
+
 func TestFrozenNativeWireOracles(t *testing.T) {
 	data, err := os.ReadFile("testdata/native2193.json")
 	if err != nil {
@@ -31,7 +40,11 @@ func TestFrozenNativeWireOracles(t *testing.T) {
 	p := Protocol{}
 	for _, fixture := range fixtures {
 		t.Run(fixture.Name, func(t *testing.T) {
-			payload, err := hex.DecodeString(fixture.Hex)
+			encoded := fixture.Hex
+			if corrected, ok := correctedOracles[fixture.Name]; ok {
+				encoded = corrected
+			}
+			payload, err := hex.DecodeString(encoded)
 			if err != nil {
 				t.Fatal(err)
 			}

@@ -3,9 +3,9 @@ module github.com/shawtymarco/go-multiversion/dragonfly
 go 1.26.0
 
 require (
-	github.com/df-mc/dragonfly v0.11.7-0.20261104184903-106fdc28d09a
+	github.com/df-mc/dragonfly v0.11.7-0.20261215012305-c57ad881c65c
 	github.com/google/uuid v1.6.0
-	github.com/sandertv/gophertunnel v1.63.1-0.20261030102901-0e179fc4bb08
+	github.com/sandertv/gophertunnel v1.64.0
 	github.com/shawtymarco/go-multiversion v0.0.0
 )
 
@@ -55,3 +55,5 @@ require (
 
 // Development workspace wiring. Replace with a published core revision when releasing this module.
 replace github.com/shawtymarco/go-multiversion => ..
+
+replace github.com/sandertv/gophertunnel => github.com/shawtymarco/gophertunnel v1.57.1-0.20261210075041-6235b3f6520e

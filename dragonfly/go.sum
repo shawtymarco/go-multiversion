@@ -6,8 +6,8 @@ github.com/coder/websocket v1.8.14 h1:9L0p0iKiNOibykf283eHkKUHHrpG7f65OE3BhhO7v9
 github.com/coder/websocket v1.8.14/go.mod h1:NX3SzP+inril6yawo5CQXx8+fk145lPDC6pumgx0mVg=
 github.com/coreos/go-oidc/v3 v3.17.0 h1:hWBGaQfbi0iVviX4ibC7bk8OKT5qNr4klBaCHVNvehc=
 github.com/coreos/go-oidc/v3 v3.17.0/go.mod h1:wqPbKFrVnE90vty060SB40FCJ8fTHTxSwyXJqZH+sI8=
-github.com/df-mc/dragonfly v0.11.7-0.20261104184903-106fdc28d09a h1:Owe3cdOXz9SQVzWCPLHFRs0WGxRzm1UKE4qlwfIoODw=
-github.com/df-mc/dragonfly v0.11.7-0.20261104184903-106fdc28d09a/go.mod h1:3ex6YyzvR5KhrtRnA5a3rIKMaLSaEQldR0S3D+6lXxs=
+github.com/df-mc/dragonfly v0.11.7-0.20261215012305-c57ad881c65c h1:6xtp1X2JeajjWqnxTvEL3xNsFQeYK+4caVLJyVZm0N8=
+github.com/df-mc/dragonfly v0.11.7-0.20261215012305-c57ad881c65c/go.mod h1:MrEKmlB9r8i9lRdLLpFVMPEzM4TaMhUJzyHmunXeoc4=
 github.com/df-mc/go-nethernet v1.0.27-0.20261104184408-4c06b550759d h1:nGXN/czojaXEFM+GQ3fkVVdUziFEaDl9EtID7QmHUi4=
 github.com/df-mc/go-nethernet v1.0.27-0.20261104184408-4c06b550759d/go.mod h1:mAr8SKYJE76IwMZjqgtAQuMJbkzR0W+DS8MIV6CekZg=
 github.com/df-mc/go-playfab/v2 v2.0.2 h1:JqOsrpe0nt6Ni4V2JrdmOAhbBgTm7LBw1ppGXlmknhs=
@@ -79,10 +79,10 @@ github.com/pion/webrtc/v4 v4.2.26 h1:RX3FUQVHhr488sgPFJWthbbtxpuYNm3XAgYDEj4RDyQ
 github.com/pion/webrtc/v4 v4.2.26/go.mod h1:vH5Fn0zOZ8LuLhIPEtsLkoYkwnvubV4TX+ZtjV5Jqgk=
 github.com/sandertv/go-raknet v1.15.2-0.20260705184311-0d1fd09e2cf6 h1:Oj7QsiwWTOLmCpOjjmW0Qwde4BE8F5+Kjz817qzICyk=
 github.com/sandertv/go-raknet v1.15.2-0.20260705184311-0d1fd09e2cf6/go.mod h1:/yysjwfCXm2+2OY8mBazLzcxJ3irnylKCyG3FLgUPVU=
-github.com/sandertv/gophertunnel v1.63.1-0.20261030102901-0e179fc4bb08 h1:uJ7gSOF9Lokj/3i8BWRKBpIellKaQxzCS5P+RKVQ0R8=
-github.com/sandertv/gophertunnel v1.63.1-0.20261030102901-0e179fc4bb08/go.mod h1:sluxapcMsUBSO/AzYgZMFTDY6ITtNlW+ttxE9ZyhdHk=
 github.com/segmentio/fasthash v1.0.3 h1:EI9+KE1EwvMLBWwjpRDc+fEM+prwxDYbslddQGtrmhM=
 github.com/segmentio/fasthash v1.0.3/go.mod h1:waKX8l2N8yckOgmSsXJi7x1ZfdKZ4x7KRMzBtS3oedY=
+github.com/shawtymarco/gophertunnel v1.57.1-0.20261210075041-6235b3f6520e h1:vdAt6qUJ5ebVytVyctL5soqK1S9MXlzetJ315B7JYBo=
+github.com/shawtymarco/gophertunnel v1.57.1-0.20261210075041-6235b3f6520e/go.mod h1:OpxxoP/hK8wJiy63u9ZADh3yZ/d1KpoZOY+m60e3zpc=
 github.com/stretchr/testify v1.12.1 h1:EuwCh5fleGS7H32xRwO3wRGT7DxrDhLAT6FF8MpWDWE=
 github.com/stretchr/testify v1.12.1/go.mod h1:MDEgiDPPsNp5cuIrHPPCyornHKgEVbtFUmoNlxoYthg=
 github.com/wlynxg/anet v0.0.5 h1:J3VJGi1gvo0JwZ/P1/Yc/8p63SoW98B5dHkYDmpgvvU=

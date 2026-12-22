@@ -48,28 +48,17 @@ func (c Config) Listener(address string) func(server.Config) (server.Listener, e
 			return nil, err
 		}
 		if conf.Blocks == nil {
-			return nil, fmt.Errorf("Dragonfly block registry has not been initialised")
+			return nil, fmt.Errorf("dragonfly block registry has not been initialised")
 		}
 		if c.MinimumProtocol != 0 && c.MinimumProtocol < 748 {
 			return nil, fmt.Errorf("upstream Dragonfly integration requires minimum protocol 748 or newer")
 		}
 		// Item mapping is initialised from the real StartGame/ItemRegistry payload,
 		// including custom items, rather than a second copy of the vanilla registry.
-		protocols, err := multiversion.ProtocolsWithBlockRegistry(conf.Blocks)
+		accepted, err := c.protocols(conf.Blocks)
 		if err != nil {
 			return nil, err
 		}
-		accepted := make([]minecraft.Protocol, 0, len(protocols)+1)
-		for _, p := range protocols {
-			if p.ID() >= 748 && p.ID() >= c.MinimumProtocol {
-				accepted = append(accepted, p)
-			}
-		}
-		native, err := NativeProtocol(conf.Blocks)
-		if err != nil {
-			return nil, err
-		}
-		accepted = append(accepted, native)
 		cfg := minecraft.ListenConfig{
 			MaximumPlayers: conf.MaxPlayers, StatusProvider: conf.StatusProvider,
 			AuthenticationDisabled: conf.AuthDisabled, ResourcePacks: conf.Resources,
@@ -85,6 +74,26 @@ func (c Config) Listener(address string) func(server.Config) (server.Listener, e
 		}
 		return &listener{Listener: l}, nil
 	}
+}
+
+// protocols returns the accepted historical adapters followed by the native
+// protocol. Login-first families in the core catalogue are left out.
+func (c Config) protocols(blocks world.BlockRegistry) ([]minecraft.Protocol, error) {
+	catalogue, err := multiversion.ProtocolsWithBlockRegistry(blocks)
+	if err != nil {
+		return nil, err
+	}
+	accepted := make([]minecraft.Protocol, 0, len(catalogue)+1)
+	for _, p := range catalogue {
+		if p.ID() >= 748 && p.ID() >= c.MinimumProtocol {
+			accepted = append(accepted, p)
+		}
+	}
+	native, err := NativeProtocol(blocks)
+	if err != nil {
+		return nil, err
+	}
+	return append(accepted, native), nil
 }
 
 type listener struct{ *minecraft.Listener }

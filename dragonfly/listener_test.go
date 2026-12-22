@@ -24,15 +24,10 @@ import (
 func TestUpstreamChunkEncoderAcrossCatalogue(t *testing.T) {
 	reg := world.DefaultBlockRegistry
 	reg.Finalize()
-	protocols, err := multiversion.ProtocolsWithBlockRegistry(reg)
+	protocols, err := (Config{}).protocols(reg)
 	if err != nil {
 		t.Fatal(err)
 	}
-	native, err := NativeProtocol(reg)
-	if err != nil {
-		t.Fatal(err)
-	}
-	protocols = append(protocols, native)
 	stone := reg.BlockRuntimeID(block.Stone{})
 	for _, p := range protocols {
 		t.Run(p.Ver(), func(t *testing.T) {
@@ -171,7 +166,7 @@ func TestUpstreamDragonflyJoin(t *testing.T) {
 		}
 	}()
 
-	for _, wire := range []minecraft.Protocol{minecraft.DefaultProtocol, multiversion.V1_26_50(), multiversion.V1_26_45(), multiversion.V1_26_44(), multiversion.V1_26_30(), multiversion.V1_26_20(), multiversion.V1_26_10(), multiversion.V1_26_0(), multiversion.V1_21_130(), multiversion.V1_21_110(), multiversion.V1_21_100(), multiversion.V1_21_50(), multiversion.V1_21_40()} {
+	for _, wire := range []minecraft.Protocol{minecraft.DefaultProtocol, multiversion.V1_26_60(), multiversion.V1_26_50(), multiversion.V1_26_45(), multiversion.V1_26_44(), multiversion.V1_26_30(), multiversion.V1_26_20(), multiversion.V1_26_10(), multiversion.V1_26_0(), multiversion.V1_21_130(), multiversion.V1_21_110(), multiversion.V1_21_100(), multiversion.V1_21_50(), multiversion.V1_21_40()} {
 		t.Run(wire.Ver(), func(t *testing.T) {
 			ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 			defer cancel()

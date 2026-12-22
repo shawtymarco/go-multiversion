@@ -20,8 +20,8 @@ The root module replaces gophertunnel with the shawtymarco transport fork (requi
 1.26.70), so the default build advertises the 1.21.40+ families and the Login-first
 419/475/486 families. The `upstreamtransport` tag removes 419/475/486 and the 419 CFB8 method
 for consumers on upstream gophertunnel; their wire/data tests stay in both suites. The optional `dragonfly/` module pins upstream Dragonfly master
-(`106fdc28d09a`, PR 1481 merged); validate it with `go test ./...` in `dragonfly/`, not a production
-fork replacement. See `docs/upstream-integration.md` for release gates.
+(`c57ad881c65c`, 1.26.70) and the same gophertunnel replacement as the root; validate it with
+`go test ./...` in `dragonfly/`. See `docs/upstream-integration.md` for release gates.
 
 - Compare the exact historical gophertunnel commit directly with the current
   native commit before editing an adapter.
