@@ -541,7 +541,20 @@ var soundEvents827 = [...]string{
 	"record.precipice",             // 529 SoundEventRecordPrecipice
 	"vault.reject_rewarded_player", // 530 SoundEventVaultRejectRewardedPlayer
 	"imitate.drowned",              // 531 SoundEventImitateDrowned
-	"bundle.insert_fail",           // 532 SoundEventBundleInsertFailed
+	"imitate.creaking",             // 532 SoundEventImitateCreaking
+	"bundle.insert_fail",           // 533 SoundEventBundleInsertFailed
+	"sponge.absorb",                // 534 SoundEventSpongeAbsorb
+	"",                             // 535 reserved
+	"block.creaking_heart.trail",   // 536 SoundEventBlockCreakingHeartTrail
+	"creaking_heart_spawn",         // 537 SoundEventCreakingHeartSpawn
+	"activate",                     // 538 SoundEventActivate
+	"deactivate",                   // 539 SoundEventDeactivate
+	"freeze",                       // 540 SoundEventFreeze
+	"unfreeze",                     // 541 SoundEventUnfreeze
+	"open",                         // 542 SoundEventOpen
+	"open_long",                    // 543 SoundEventOpenLong
+	"close",                        // 544 SoundEventClose
+	"close_long",                   // 545 SoundEventCloseLong
 }
 
 var soundEventIDs827 = func() map[string]uint32 {

@@ -68,11 +68,7 @@ func marshalStartGame(io *wireIO, raw packet.Packet) {
 	io.Int32(&pk.LimitedWorldDepth)
 	io.Bool(&pk.NewNether)
 	protocol.Single(io.directional(), &pk.EducationSharedResourceURI)
-	forceExperimentalGameplay, _ := pk.ForceExperimentalGameplay.Value()
-	io.Bool(&forceExperimentalGameplay)
-	if io.reading {
-		pk.ForceExperimentalGameplay = protocol.Option(forceExperimentalGameplay)
-	}
+	protocol.OptionalFunc(io.directional(), &pk.ForceExperimentalGameplay, io.Bool)
 	io.Uint8(&pk.ChatRestrictionLevel)
 	io.Bool(&pk.DisablePlayerInteractions)
 	io.String(&pk.ServerID)
@@ -85,7 +81,9 @@ func marshalStartGame(io *wireIO, raw packet.Packet) {
 	io.String(&pk.WorldName)
 	io.String(&pk.TemplateContentIdentity)
 	io.Bool(&pk.Trial)
-	movementType := int32(1)
+	// Server authoritative movement with rewind. In mode 1 the client ignores
+	// CorrectPlayerMovePrediction, which every client from 1.21.90 on applies.
+	movementType := int32(2)
 	io.Varint32(&movementType)
 	io.Varint32(&pk.PlayerMovementSettings.RewindHistorySize)
 	io.Bool(&pk.PlayerMovementSettings.ServerAuthoritativeBlockBreaking)

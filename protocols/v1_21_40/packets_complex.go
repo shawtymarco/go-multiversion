@@ -318,30 +318,23 @@ func marshalPlayerAuthInput(io *wireIO, raw packet.Packet) {
 	}
 }
 
+// marshalInputFlags748 encodes the 58 flags of protocol 748 as one varuint64.
+// StartUsingItem is already flag 53, so the flags share the native numbering.
+// Gophertunnel 268adeb5 lacks it and reads every later flag one too low.
 func marshalInputFlags748(io *wireIO, flags *protocol.InputFlags) {
 	var legacy uint64
 	if !io.reading {
-		for index := 0; index <= packet.InputFlagDownRight; index++ {
-			if index < flags.Len() && flags.Load(index) {
+		for index := 0; index <= packet.InputFlagStopSpinAttack && index < flags.Len(); index++ {
+			if flags.Load(index) {
 				legacy |= uint64(1) << index
-			}
-		}
-		for index := packet.InputFlagCameraRelativeMovementEnabled; index <= packet.InputFlagStopSpinAttack; index++ {
-			if index < flags.Len() && flags.Load(index) {
-				legacy |= uint64(1) << (index - 1)
 			}
 		}
 	}
 	io.Varuint64(&legacy)
 	if io.reading {
 		*flags = protocol.NewInputFlags(65)
-		for index := 0; index <= packet.InputFlagDownRight; index++ {
+		for index := 0; index <= packet.InputFlagStopSpinAttack; index++ {
 			if legacy&(uint64(1)<<index) != 0 {
-				flags.Set(index)
-			}
-		}
-		for index := packet.InputFlagCameraRelativeMovementEnabled; index <= packet.InputFlagStopSpinAttack; index++ {
-			if legacy&(uint64(1)<<(index-1)) != 0 {
 				flags.Set(index)
 			}
 		}

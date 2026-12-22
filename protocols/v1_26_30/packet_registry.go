@@ -5,7 +5,6 @@ import "github.com/sandertv/gophertunnel/minecraft/protocol/packet"
 var packetMarshals = map[uint32]packetMarshal{
 	packet.IDAddPlayer:                    marshalAddPlayer,
 	packet.IDAnvilDamage:                  marshalAnvilDamage,
-	packet.IDAvailableCommands:            marshalAvailableCommands,
 	packet.IDClientBoundMapItemData:       marshalClientBoundMapItemData,
 	packet.IDClientMovementPredictionSync: marshalClientMovementPredictionSync,
 	packet.IDClientboundUpdateSoundData:   marshalClientboundUpdateSoundData,

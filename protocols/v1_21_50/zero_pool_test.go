@@ -8,7 +8,17 @@ import (
 	"testing"
 
 	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
+	"github.com/shawtymarco/go-multiversion/internal/legacypk"
 )
+
+// correctedZeroPool holds the packets whose layout in Mojang's protocol docs
+// differs from the locked gophertunnel commit that generated zero_pool.json.
+var correctedZeroPool = map[uint32]string{
+	legacypk.IDAddVolumeEntity:    "000a000000000000000000000000",
+	legacypk.IDRemoveVolumeEntity: "0000",
+	packet.IDAgentAction:          "000000000000",
+	packet.IDChangeMobProperty:    "000000000000000000",
+}
 
 func TestProtocol766ZeroValuePacketPools(t *testing.T) {
 	data, err := os.ReadFile("testdata/zero_pool.json")
@@ -41,6 +51,9 @@ func TestProtocol766ZeroValuePacketPools(t *testing.T) {
 				if !ok {
 					t.Errorf("historical packet %d is missing", id)
 					continue
+				}
+				if corrected, ok := correctedZeroPool[id]; ok {
+					encoded = corrected
 				}
 				want, err := hex.DecodeString(encoded)
 				if err != nil {

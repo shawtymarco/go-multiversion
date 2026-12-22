@@ -232,7 +232,7 @@ func marshalMaterialReducer(io *wireIO, reducer *protocol.MaterialReducer) {
 	mix := (reducer.InputItem.NetworkID << 16) | int32(reducer.InputItem.MetadataValue)
 	io.Varint32(&mix)
 	if io.reading {
-		reducer.InputItem = protocol.ItemType{NetworkID: mix << 16, MetadataValue: uint32(mix & 0x7fff)}
+		reducer.InputItem = protocol.ItemType{NetworkID: mix >> 16, MetadataValue: uint32(mix & 0x7fff)}
 	}
 	protocol.Slice(io.directional(), &reducer.Outputs)
 }

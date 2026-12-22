@@ -77,3 +77,28 @@ inventory/crafting interactions, transfers, and upstream transport race/load
 behaviour remain validation gates. This change does not deploy a server or claim
 that automated joins establish gameplay support. NetherNet and cache-enabled
 translation are outside this first adapter.
+
+## Wire audit of 2026-12-23
+
+Protocols 748 to 2225 were compared with NetherGamesMC/PocketMine-MP `5ad72fa21`,
+its BedrockProtocol `2690898` and BedrockData `8fd1fbc`, and with Mojang's
+bedrock-protocol-docs for protocols 748 to 2169. The historical
+gophertunnel commits behind the older adapters have errors of their own, so these
+fields follow the game instead of the commit:
+
+- 748: `StartUsingItem` is input flag 53; later flags are not shifted. Note
+  instruments 5/6 and 7/8 are swapped before 1.21.50 (also 419/475/486).
+- 748 and 766: movement mode 2 (rewind), varint inventory options, a fixed int32
+  agent action, varint actor and volume IDs, and sound 533 `bundle.insert_fail`.
+- 748 to 924: `ForceExperimentalGameplay` is an optional bool.
+- 748 to 1001: `HurtArmour.ArmourSlots` is an unsigned varint64.
+- 975 and 1001: a float command argument is type 3.
+- 2225: passenger block data in AddPlayer and AddActor omits the 1.26.70 fields.
+
+From forks of this repository (MIT): KyarottoOwO `overnight-fixes` commits are
+cherry-picked with their authorship. The `HurtArmour`, inventory option and
+movement mode corrections were first made in SovaMC `d259a328`, `f39dd116` and
+`1392c61d`; they were checked against the sources above and reimplemented.
+
+Known and unchanged: PlayerVideoCapture on 827 to 924 differs from the game's
+layout. Nothing in Dragonfly sends it. No real client was used for this audit.

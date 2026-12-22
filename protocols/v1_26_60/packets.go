@@ -337,11 +337,49 @@ func marshalClientboundPlayAudioContent(io protocol.IO, raw packet.Packet, readi
 	playSound(io, &pk.Sound, reading)
 }
 
-// marshalSetPassengerOfBlock omits the 2259 block type hash and pack UUID.
-func marshalSetPassengerOfBlock(io protocol.IO, raw packet.Packet, reading bool) {
-	pk := raw.(*packet.SetPassengerOfBlock)
-	io.ActorUniqueID(&pk.PassengerUniqueID)
-	protocol.OptionalFunc(io, &pk.Data, func(data *protocol.PassengerOfBlockData) {
+func marshalAddActor(io protocol.IO, raw packet.Packet, reading bool) {
+	pk := raw.(*packet.AddActor)
+	io.ActorUniqueID(&pk.EntityUniqueID)
+	io.ActorRuntimeID(&pk.EntityRuntimeID)
+	io.String(&pk.EntityType)
+	io.Vec3(&pk.Position)
+	io.Vec3(&pk.Velocity)
+	io.Float32(&pk.Pitch)
+	io.Float32(&pk.Yaw)
+	io.Float32(&pk.HeadYaw)
+	io.Float32(&pk.BodyYaw)
+	protocol.Slice(io, &pk.Attributes)
+	io.EntityMetadata(&pk.EntityMetadata)
+	protocol.Single(io, &pk.EntityProperties)
+	protocol.Slice(io, &pk.EntityLinks)
+	passengerOfBlock(io, &pk.PassengerOfBlock, reading)
+}
+
+func marshalAddPlayer(io protocol.IO, raw packet.Packet, reading bool) {
+	pk := raw.(*packet.AddPlayer)
+	io.UUID(&pk.UUID)
+	io.String(&pk.Username)
+	io.ActorRuntimeID(&pk.EntityRuntimeID)
+	io.String(&pk.PlatformChatID)
+	io.Vec3(&pk.Position)
+	io.Vec3(&pk.Velocity)
+	io.Float32(&pk.Pitch)
+	io.Float32(&pk.Yaw)
+	io.Float32(&pk.HeadYaw)
+	io.ItemInstance(&pk.HeldItem)
+	io.Varint32(&pk.GameType)
+	io.EntityMetadata(&pk.EntityMetadata)
+	protocol.Single(io, &pk.EntityProperties)
+	protocol.Single(io, &pk.AbilityData)
+	protocol.Slice(io, &pk.EntityLinks)
+	passengerOfBlock(io, &pk.PassengerOfBlock, reading)
+	io.String(&pk.DeviceID)
+	io.Int32(&pk.BuildPlatform)
+}
+
+// passengerOfBlock omits the 2259 block type hash and pack UUID.
+func passengerOfBlock(io protocol.IO, value *protocol.Optional[protocol.PassengerOfBlockData], reading bool) {
+	protocol.OptionalFunc(io, value, func(data *protocol.PassengerOfBlockData) {
 		io.BlockPos(&data.BlockPosition)
 		io.Vec3(&data.Offset)
 		io.Float32(&data.Rotation)
@@ -352,4 +390,10 @@ func marshalSetPassengerOfBlock(io protocol.IO, raw packet.Packet, reading bool)
 			data.PackUUID = [16]byte{}
 		}
 	})
+}
+
+func marshalSetPassengerOfBlock(io protocol.IO, raw packet.Packet, reading bool) {
+	pk := raw.(*packet.SetPassengerOfBlock)
+	io.ActorUniqueID(&pk.PassengerUniqueID)
+	passengerOfBlock(io, &pk.Data, reading)
 }

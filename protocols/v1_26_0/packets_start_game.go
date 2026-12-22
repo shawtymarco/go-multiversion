@@ -69,11 +69,7 @@ func marshalStartGame(io *wireIO, raw packet.Packet) {
 	io.Int32(&pk.LimitedWorldDepth)
 	io.Bool(&pk.NewNether)
 	protocol.Single(io.directional(), &pk.EducationSharedResourceURI)
-	forceExperimental, _ := pk.ForceExperimentalGameplay.Value()
-	io.Bool(&forceExperimental)
-	if io.reading {
-		pk.ForceExperimentalGameplay = protocol.Option(forceExperimental)
-	}
+	protocol.OptionalFunc(io.directional(), &pk.ForceExperimentalGameplay, io.Bool)
 	io.Uint8(&pk.ChatRestrictionLevel)
 	io.Bool(&pk.DisablePlayerInteractions)
 	io.String(&pk.LevelID)

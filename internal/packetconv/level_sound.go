@@ -34,6 +34,22 @@ func MapLevelSoundBlockRuntimeID(pk *packet.LevelSoundEvent, mapRuntimeID func(u
 	return true
 }
 
+// SwapPre12150NoteInstrument converts the instrument of a note sound between the
+// native numbering and the one used before 1.21.50, which had bell and flute (5
+// and 6) and chimes and guitar (7 and 8) the other way around. The conversion is
+// its own inverse. The low byte holds the pitch.
+func SwapPre12150NoteInstrument(pk *packet.LevelSoundEvent) {
+	if pk.SoundType != packet.SoundEventNote {
+		return
+	}
+	switch pk.ExtraData >> 8 {
+	case 5, 7:
+		pk.ExtraData += 1 << 8
+	case 6, 8:
+		pk.ExtraData -= 1 << 8
+	}
+}
+
 func levelSoundUsesBlockRuntimeID(soundType string) bool {
 	switch soundType {
 	case packet.SoundEventDoorOpen,

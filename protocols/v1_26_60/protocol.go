@@ -144,6 +144,10 @@ func WrapWirePacket(pk packet.Packet) packet.Packet {
 	switch pk.(type) {
 	case *packet.StartGame:
 		marshal = marshalStartGame
+	case *packet.AddActor:
+		marshal = marshalAddActor
+	case *packet.AddPlayer:
+		marshal = marshalAddPlayer
 	case *packet.Text:
 		marshal = marshalText
 	case *packet.ResourcePackStack:

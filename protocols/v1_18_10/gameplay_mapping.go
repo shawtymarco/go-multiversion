@@ -160,6 +160,7 @@ func (p Protocol) convertGameplayFromLatest(pk packet.Packet, conn *minecraft.Co
 			return nil
 		}
 		cloned := *current
+		packetconv.SwapPre12150NoteInstrument(&cloned)
 		if !packetconv.MapLevelSoundBlockRuntimeID(&cloned, func(runtimeID uint32) (uint32, bool) {
 			return mapBlockRuntimeID(runtimeID, p.runtime.blocks, toTarget)
 		}) {
@@ -304,6 +305,7 @@ func (p Protocol) convertGameplayToLatest(pk packet.Packet, conn *minecraft.Conn
 		return []packet.Packet{&cloned}
 	case *packet.LevelSoundEvent:
 		cloned := *current
+		packetconv.SwapPre12150NoteInstrument(&cloned)
 		if !packetconv.MapLevelSoundBlockRuntimeID(&cloned, func(runtimeID uint32) (uint32, bool) {
 			return mapBlockRuntimeID(runtimeID, p.runtime.blocks, toNative)
 		}) {

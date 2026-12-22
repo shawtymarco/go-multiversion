@@ -9,9 +9,7 @@ import (
 
 func marshalAddVolumeEntity(io *wireIO, raw packet.Packet) {
 	pk := raw.(*legacypk.AddVolumeEntity)
-	runtimeID := uint64(pk.EntityRuntimeID)
-	io.Uint64(&runtimeID)
-	pk.EntityRuntimeID = uint32(runtimeID)
+	io.Varuint32(&pk.EntityRuntimeID)
 	io.NBT(&pk.EntityMetadata, nbt.NetworkLittleEndian)
 	io.String(&pk.EncodingIdentifier)
 	io.String(&pk.InstanceIdentifier)

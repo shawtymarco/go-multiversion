@@ -541,7 +541,8 @@ var soundEvents827 = [...]string{
 	"record.precipice",             // 529 SoundEventRecordPrecipice
 	"vault.reject_rewarded_player", // 530 SoundEventVaultRejectRewardedPlayer
 	"imitate.drowned",              // 531 SoundEventImitateDrowned
-	"bundle.insert_fail",           // 532 SoundEventBundleInsertFailed
+	"",                             // 532 reserved
+	"bundle.insert_fail",           // 533 SoundEventBundleInsertFailed
 }
 
 var soundEventIDs827 = func() map[string]uint32 {

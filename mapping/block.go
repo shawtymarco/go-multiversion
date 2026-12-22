@@ -230,6 +230,13 @@ func newBlockMapper(native BlockRegistry, historical []BlockState, sortTarget bo
 			continue
 		}
 		state := nativeStates[runtimeID]
+		if properties, ok := closestOlderProperties(state); ok {
+			key, _ := StateKey(state.Name, properties)
+			if closest, ok := nativeByKey[key]; ok && nativeExact[closest] && nativeToTarget[closest] != targetAir {
+				nativeToTarget[runtimeID], nativeExact[runtimeID] = nativeToTarget[closest], true
+				continue
+			}
+		}
 		fallbacks = append(fallbacks, BlockFallback{
 			NativeRuntimeID: uint32(runtimeID),
 			Name:            state.Name,
@@ -487,6 +494,30 @@ func stripNativeCompatibilityProperties(properties map[string]any) map[string]an
 		delete(stripped, "bottom")
 	}
 	return stripped
+}
+
+// closestOlderProperties returns the state that shows a block best on targets
+// whose version of that block lacks one of its newer property values. Without it
+// the block would become air there.
+func closestOlderProperties(state BlockState) (map[string]any, bool) {
+	var property string
+	var value any
+	switch state.Name {
+	case "minecraft:lightning_rod":
+		// powered_bit was added after protocol 827.
+		property, value = "powered_bit", uint8(0)
+	case "minecraft:creaking_heart":
+		// Protocol 766 only has a boolean active property.
+		property, value = "creaking_heart_state", "uprooted"
+	default:
+		return nil, false
+	}
+	if current, exists := state.Properties[property]; !exists || current == value {
+		return nil, false
+	}
+	properties := cloneProperties(state.Properties)
+	properties[property] = value
+	return properties, true
 }
 
 // removedNativeIdentifiers lists historical blocks and items the native registry

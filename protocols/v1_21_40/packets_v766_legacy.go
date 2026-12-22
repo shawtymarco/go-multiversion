@@ -4,27 +4,7 @@ import (
 	"github.com/sandertv/gophertunnel/minecraft/nbt"
 	"github.com/sandertv/gophertunnel/minecraft/protocol"
 	"github.com/sandertv/gophertunnel/minecraft/protocol/packet"
-	"github.com/shawtymarco/go-multiversion/internal/legacypk"
 )
-
-func marshalAgentAction766(io *wireIO, raw packet.Packet) {
-	pk := raw.(*packet.AgentAction)
-	io.String(&pk.Identifier)
-	io.Varint32(&pk.Action)
-	io.ByteSlice(&pk.Response)
-}
-
-func marshalChangeMobProperty766(io *wireIO, raw packet.Packet) {
-	pk := raw.(*packet.ChangeMobProperty)
-	entityUniqueID := uint64(pk.EntityUniqueID)
-	io.Uint64(&entityUniqueID)
-	pk.EntityUniqueID = int64(entityUniqueID)
-	io.String(&pk.Property)
-	io.Bool(&pk.BoolValue)
-	io.String(&pk.StringValue)
-	io.Varint32(&pk.IntValue)
-	io.Float32(&pk.FloatValue)
-}
 
 func marshalJigsawStructureData766(io *wireIO, raw packet.Packet) {
 	pk := raw.(*packet.JigsawStructureData)
@@ -36,14 +16,6 @@ func marshalJigsawStructureData766(io *wireIO, raw packet.Packet) {
 	if io.reading && len(data) != 0 {
 		_ = nbt.UnmarshalEncoding(data, &pk.StructureData, nbt.NetworkLittleEndian)
 	}
-}
-
-func marshalRemoveVolumeEntity766(io *wireIO, raw packet.Packet) {
-	pk := raw.(*legacypk.RemoveVolumeEntity)
-	runtimeID := uint64(pk.EntityRuntimeID)
-	io.Uint64(&runtimeID)
-	pk.EntityRuntimeID = uint32(runtimeID)
-	io.Varint32(&pk.Dimension)
 }
 
 func marshalCameraAimAssist766(io *wireIO, raw packet.Packet) {
@@ -124,20 +96,5 @@ func marshalSetHud766(io *wireIO, raw packet.Packet) {
 			pk.Elements[index] = int32(element)
 		}
 		pk.Visibility = int32(visibility)
-	}
-}
-
-func marshalSetPlayerInventoryOptions766(io *wireIO, raw packet.Packet) {
-	pk := raw.(*packet.SetPlayerInventoryOptions)
-	left, right := byte(pk.LeftInventoryTab), byte(pk.RightInventoryTab)
-	inventory, crafting := byte(pk.InventoryLayout), byte(pk.CraftingLayout)
-	io.Uint8(&left)
-	io.Uint8(&right)
-	io.Bool(&pk.Filtering)
-	io.Uint8(&inventory)
-	io.Uint8(&crafting)
-	if io.reading {
-		pk.LeftInventoryTab, pk.RightInventoryTab = int32(left), int32(right)
-		pk.InventoryLayout, pk.CraftingLayout = int32(inventory), int32(crafting)
 	}
 }
